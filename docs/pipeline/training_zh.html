@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>训练过程讲解</title>
+<meta name="claude:search" content="电池调度项目的训练过程讲解：按步骤走一遍一个交叉验证折的训练（切时间、做样本、标准化、7 日均值和 Ridge、SPO+ 两阶段训练、验证集上选混合权重、测试、全量重训导出），再给出训练架构图。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+/* VOICE work, plain Chinese teaching voice
+   IDEA the reference "walk-through + architecture" explainer: numbered rail of steps with grey shape chips, then a column diagram
+   PICTURE one fold walked step by step, then where each part sits in the system
+   COLOUR warm paper, ink, teal for the decision (optimizer) path
+   TYPE Noto Sans SC, IBM Plex Mono for shapes
+   LAYOUT one column, max 1000px; diagram scrolls sideways on phones */
+:root{color-scheme:light dark;--bg:light-dark(#f7f7f5,#141516);--ink:light-dark(#1d1d1d,#ececec);--mute:light-dark(#555,#a8a8a8);--rule:light-dark(#d9d9d6,#34363a);--chip:light-dark(#eeeeec,#232528);--teal:light-dark(#0f6e78,#4fb6c0)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.75 Inter,"Noto Sans SC","PingFang SC",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,16px) 60px}
+.eyebrow{font:500 12px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;color:var(--mute);margin:0 0 10px}
+h1,h2{font-weight:700;margin:0 0 8px;line-height:1.3}
+h1{font-size:clamp(26px,3.4vw,32px)}
+h2{font-size:clamp(22px,2.8vw,26px)}
+.intro{color:var(--mute);margin:0 0 26px}
+section+section{margin-top:56px}
+ol.rail{list-style:none;margin:0;padding:0;position:relative}
+ol.rail::before{content:"";position:absolute;left:17px;top:18px;bottom:18px;width:1px;background:var(--rule)}
+ol.rail li{position:relative;padding:0 0 26px 54px}
+ol.rail li:last-child{padding-bottom:0}
+.n{position:absolute;left:0;top:0;width:35px;height:35px;border-radius:50%;border:1.5px solid var(--teal);background:var(--bg);display:grid;place-items:center;font:500 14px/1 "IBM Plex Mono",monospace;color:var(--ink)}
+.rail h3{font-size:17px;margin:4px 0 4px;font-weight:700}
+.rail p{margin:0;color:var(--mute)}
+.rail p b{color:var(--ink);font-weight:700}
+.chip{display:inline-block;margin-top:8px;padding:5px 12px;border:1px solid var(--rule);background:var(--chip);border-radius:6px;font:14px/1.6 "IBM Plex Mono","Noto Sans SC",monospace;color:var(--ink)}
+.chip+.chip{margin-left:6px}
+.fig{background:#fff;border:1px solid var(--rule);border-radius:12px;overflow-x:auto;margin-top:8px}
+.fig svg{display:block;width:100%;min-width:860px;height:auto}
+.fig text{font-family:Inter,"Noto Sans SC","PingFang SC",sans-serif;fill:#1d1d1d}
+.fig .m{font-family:"IBM Plex Mono",monospace}
+.note{margin-top:14px;color:var(--mute);font-size:15px}
+h3.g{font-size:18px;margin:30px 0 4px;display:flex;align-items:center;gap:10px}
+h3.g .sw{width:14px;height:14px;border-radius:3px;flex:none}
+.gp{margin:0 0 8px;color:var(--mute)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin-top:6px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px;border-bottom:1px solid var(--rule)}
+th{font-weight:700;font-size:13px;color:var(--mute);white-space:nowrap}
+td.c{font:13.5px/1.6 "IBM Plex Mono",monospace;white-space:nowrap}
+td.k{white-space:nowrap;font-weight:500}
+.sum{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.f{background:var(--chip);border:1px solid var(--rule);border-radius:6px;padding:4px 14px;margin:8px 0;overflow-x:auto;overflow-y:hidden;font-size:15px;color:var(--ink)}
+.f .katex-display{margin:.6em 0}
+.katex{font-size:1.06em}
+.cp{margin:0 0 10px;color:var(--mute)}
+.cp b{color:var(--ink)}
+.rail table{font-size:14px}
+tr.pick td{background:light-dark(#e1f1f2,#16383b)}
+pre.tree{font:13.5px/1.7 "IBM Plex Mono","Noto Sans SC",monospace;background:var(--chip);border:1px solid var(--rule);border-radius:6px;padding:12px 14px;overflow-x:auto;margin:8px 0}
+.sum span{padding:6px 12px;border-radius:6px;border:1px solid var(--rule);background:var(--chip);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section>
+<p class="eyebrow">WALK-THROUGH</p>
+<h1>跟着一个折走一遍训练</h1>
+<p class="intro">例子：第 2 折，用 1–8 月训练、9–10 月验证。第 1 折（1–6 月 → 7–8 月）和测试（1–10 月 → 11–12 月）的流程完全一样，只是日期不同。灰色小框是每一步数据的形状。</p>
+<ol class="rail">
+<li><span class="n">1</span><h3>切时间</h3>
+<p>按日期切，不打乱。训练只能看到验证日之前的数据，和真实使用时一样，<b>不会用到未来</b>。</p>
+<span class="chip">训练 1–8 月 244 天 · 验证 9–10 月 61 天</span></li>
+
+<li><span class="n">2</span><h3>每天做成一份样本</h3>
+<p>每一天都用它之前 7 天的历史加上当天的负荷预测，做出 24 小时 × 81 列的特征（和推理时完全同一个函数）。同时准备好这天的真实电价 λ、过去 7 天均价 ℓ，以及 <b>oracle 方案 p*</b>：假设提前知道真实电价，用 LP（无损）或 MILP（有损）算出的最优充放电。p* 从 0、2.5、5 MWh 三种起始电量各算一次，训练开始前一次算好。</p>
+<span class="chip">X 24×81 · λ 24 · ℓ 1 · p* 3×24（每天）</span><p style="margin-top:6px">每一项具体是什么，见下面的“样本拆解”。</p></li>
+
+<li><span class="n">3</span><h3>标准化</h3>
+<p>81 列各自减均值、除以标准差。均值和标准差<b>只用这 244 个训练日</b>算，验证日不参与。</p>
+<span class="chip">x̄ 81 · σ 81</span></li>
+
+<li><span class="n">4</span><h3>成员 ① 和 ②：不用迭代</h3>
+<p><b>7 日均值</b>没有要学的东西：“过去 7 天同一小时的平均价”本身就能精确写成这 81 列特征的一组系数（用最小二乘直接解出，残差小于 1e−4）。<b>Ridge</b> 用均方误差拟合 y = λ − ℓ（价格减去近 7 天均价），α = 1000，一步闭式解。</p>
+<span class="chip">每个成员：w 81 · b 1</span></li>
+
+<li><span class="n">5</span><h3>成员 ③ SPO+，第一阶段：试出该训几轮</h3>
+<p>把 244 天按时间分成前 207 天和<b>最后 37 天（15%）留出</b>。在前 207 天上拟合一个 Ridge 作为起点，然后用 Adam 训练（学习率 0.02，每批 16 天，最多 40 轮）。每批里：模型预测价格 \(\hat c\)，把 \(2\hat c-\lambda\) 交给调度器求出方案 \(\tilde p\)，SPO+ 损失看 \(\tilde p\) 比 \(p^*\) 差多少，梯度是 \(2(p^*-\tilde p)\)（推导见下方“原理补充”）。每轮结束在留出的 37 天上算<b>实际 regret</b>（真实电价下少赚了多少美元/天），连续 8 轮不变好就停，记下最好的轮数。锚定系数 κ 也在这里从 {0, 0.01, 0.1, 1} 里选，两种电池最后都选了 0。</p>
+<span class="chip">每批 \(\hat c\) 16×24 → \(\tilde p\) 16×3×24 → 损失 1 个数</span></li>
+
+<li><span class="n">6</span><h3>SPO+，第二阶段：用全部训练天重训</h3>
+<p>用全部 244 天重新拟合 Ridge 作起点，按第一阶段选出的轮数再训一遍。这样留出的 37 天也没有浪费。</p>
+<span class="chip">输出：w 81 · b 1</span></li>
+
+<li><span class="n">7</span><h3>在验证月份上真实跑一遍</h3>
+<p>三个成员各自预测 9–10 月每天的 24 个价格。对 66 组混合权重（每个 0–1、步长 0.1、和为 1），把三个预测按权重混合，交给调度器<b>一天一天跑</b>，前一天剩的电量带到下一天，用真实电价算总收益。和比赛评估的规则相同。</p>
+<span class="chip">预测 3 × 61 × 24 · 66 组权重 → 66 个收益</span></li>
+
+<li><span class="n">8</span><h3>两折加总，选权重</h3>
+<p>权重 a = (a<sub>7日均值</sub>, a<sub>Ridge</sub>, a<sub>SPO+</sub>)，每个取 0、0.1 … 1，三个加起来等于 1，一共 66 组。第 7 步已经让每组权重在第 1 折（7–8 月）和第 2 折（9–10 月）上各跑出一个总收益。这一步把<b>同一组权重在两折上的收益直接相加</b>，选总和最高的那组。无损和有损电池各自的预测、调度器都不同，所以各选各的。</p>
+<span class="chip">无损 0.6 / 0.1 / 0.3 · $43,675</span><span class="chip">有损 0.5 / 0.4 / 0.1 · $38,963</span>
+<p style="margin-top:12px"><b>无损电池</b>：总收益前 5 名和几个参照（单位 $；“真实电价上限”指每天都用真实电价做计划能赚的钱）</p>
+<div class="tw"><table>
+<tr><th>权重 (均值, Ridge, SPO+)</th><th>第 1 折 7–8 月</th><th>第 2 折 9–10 月</th><th>两折合计</th><th>占上限</th></tr>
+<tr class="pick"><td class="c">0.6 / 0.1 / 0.3 ✓</td><td class="c">23,698</td><td class="c">19,976</td><td class="c">43,675</td><td class="c">97.4%</td></tr>
+<tr><td class="c">0.6 / 0.0 / 0.4</td><td class="c">23,690</td><td class="c">19,980</td><td class="c">43,670</td><td></td></tr>
+<tr><td class="c">0.7 / 0.0 / 0.3</td><td class="c">23,677</td><td class="c">19,974</td><td class="c">43,650</td><td></td></tr>
+<tr><td class="c">0.6 / 0.3 / 0.1</td><td class="c">23,669</td><td class="c">19,978</td><td class="c">43,648</td><td></td></tr>
+<tr><td class="c">0.6 / 0.4 / 0.0</td><td class="c">23,673</td><td class="c">19,974</td><td class="c">43,647</td><td></td></tr>
+<tr><td class="c">只用 7 日均值</td><td class="c">23,490</td><td class="c">19,825</td><td class="c">43,315</td><td></td></tr>
+<tr><td class="c">只用 SPO+</td><td class="c">23,327</td><td class="c">19,994</td><td class="c">43,321</td><td></td></tr>
+<tr><td class="c">只用 Ridge（66 组里最差）</td><td class="c">22,444</td><td class="c">19,766</td><td class="c">42,210</td><td></td></tr>
+<tr><td class="c">真实电价上限</td><td></td><td></td><td class="c">44,852</td><td class="c">100%</td></tr>
+</table></div>
+<p style="margin-top:12px"><b>有损电池</b></p>
+<div class="tw"><table>
+<tr><th>权重 (均值, Ridge, SPO+)</th><th>第 1 折 7–8 月</th><th>第 2 折 9–10 月</th><th>两折合计</th><th>占上限</th></tr>
+<tr class="pick"><td class="c">0.5 / 0.4 / 0.1 ✓</td><td class="c">21,317</td><td class="c">17,646</td><td class="c">38,963</td><td class="c">97.6%</td></tr>
+<tr><td class="c">0.6 / 0.4 / 0.0</td><td class="c">21,334</td><td class="c">17,612</td><td class="c">38,947</td><td></td></tr>
+<tr><td class="c">0.5 / 0.2 / 0.3</td><td class="c">21,332</td><td class="c">17,614</td><td class="c">38,945</td><td></td></tr>
+<tr><td class="c">0.6 / 0.2 / 0.2</td><td class="c">21,334</td><td class="c">17,610</td><td class="c">38,944</td><td></td></tr>
+<tr><td class="c">0.6 / 0.0 / 0.4</td><td class="c">21,345</td><td class="c">17,596</td><td class="c">38,942</td><td></td></tr>
+<tr><td class="c">只用 7 日均值</td><td class="c">21,117</td><td class="c">17,409</td><td class="c">38,526</td><td></td></tr>
+<tr><td class="c">只用 SPO+</td><td class="c">20,924</td><td class="c">17,624</td><td class="c">38,548</td><td></td></tr>
+<tr><td class="c">只用 Ridge（66 组里最差）</td><td class="c">20,198</td><td class="c">17,498</td><td class="c">37,696</td><td></td></tr>
+<tr><td class="c">真实电价上限</td><td></td><td></td><td class="c">39,941</td><td class="c">100%</td></tr>
+</table></div>
+<p style="margin-top:12px"><b>怎么读这两张表：</b></p>
+<p>① <b>混合比任何单个模型都好。</b>三个单模型各有短板：7 日均值在 7–8 月最好；SPO+ 在 9–10 月最好，但在 7–8 月不如 7 日均值；Ridge 单独用最差，7–8 月比 7 日均值少约 $1,000。混合后两折都接近各自的最好水平，比最好的单模型多赚约 $350（无损）/ $420（有损）。</p>
+<p>② <b>两折各自偏好的权重不一样。</b>只看第 1 折，最好的是无损 0.6/0.1/0.3、有损 0.6/0/0.4，偏重 7 日均值；只看第 2 折，最好的是无损 0.2/0/0.8、有损 0.3/0/0.7，偏重 SPO+。相加之后选出的是一个两头都不差的折中。这就是要用两折的原因：只用一折，权重会贴着那一个季节走。</p>
+<p>③ <b>按美元相加，收益大的折话语权更大。</b>7–8 月夏季价差大，第 1 折收益（无损约 $23.7k，有损约 $21.3k）比第 2 折（约 $20.0k、$17.6k）多，所以结果更偏向第 1 折喜欢的权重。这是“按总收益选”的自然结果，我们没有另外加权。</p>
+<p>④ <b>前几名差距很小。</b>无损前 5 名只差 $28，有损前 5 名只差 $21，不到总额的 0.1%，基本是噪声级别。共同点很明确：7 日均值占 0.5–0.7，另外两个分剩下的。再看测试月份（11–12 月），有损电池的第 3 名 0.5/0.2/0.3 测试收益是 $11,136，比选中的 $11,075 还高。这说明不必过度解读“为什么恰好是 0.1”，但测试结果只能看、不能拿来改选择，否则测试就不再公平了。</p>
+<p>⑤ <b>“占上限 97% 以上”是什么意思：</b>假设每天都提前知道真实电价，两折一共能赚 $44,852（无损）/ $39,941（有损）。我们只靠预测，就拿到了其中约 97.5%。</p>
+</li>
+
+<li><span class="n">9</span><h3>测试：只看一次</h3>
+<p>用 1–10 月按第 2–6 步重训，权重固定为第 8 步选出的，在 11–12 月跑一次报告结果。这个数<b>不参与任何选择</b>。</p>
+<span class="chip">无损 $13,449 · 有损 $11,075</span></li>
+
+<li><span class="n">10</span><h3>全量重训，导出</h3>
+<p>用 2024 年全部 366 天再走一遍第 2–6 步，按选定权重把三个成员的系数加权平均。因为三个都是线性模型，平均后还是<b>一个线性模型</b>，存成一个小文件，提交时只要 NumPy 和 SciPy。</p>
+<span class="chip">models/lossless.npz · models/lossy.npz：coef 81 · intercept · x_mean 81 · x_scale 81</span></li>
+</ol>
+</section>
+
+<section>
+<p class="eyebrow">SAMPLE</p>
+<h2>样本拆解：一天的样本里到底有什么</h2>
+<p class="intro">先说输入。每天能用的只有官方给的 9 个输入：月、日、星期，今天的净负荷预测 f（24 个），过去 7 天的净负荷预测 F、实际净负荷 L、日前电价 Λ（各 24 小时 × 7 天，第 1 列是昨天），以及电量和剩余天数。下面所有特征都只由这些算出来，不用任何外部数据。</p>
+<div class="sum"><span><b>X</b> 24×81：特征，每小时一行</span><span><b>λ</b> 24：这天的真实电价（答案）</span><span><b>ℓ</b> 1：过去 7 天所有 168 个电价的平均</span><span><b>p*</b> 3×24：知道答案时的最优方案</span></div>
+<p class="gp">X 的 81 列分 5 组。有的列每小时值不同（“逐小时”），有的列是全天一个数、24 行都填一样（“全天”）。“全天”的列单独看不出小时差别，作用是告诉模型“今天整体是什么情况”，让它调节整体水平。</p>
+
+<h3 class="g"><span class="sw" style="background:#8f84d8"></span>日历 36 列</h3>
+<p class="gp">告诉模型“今天是什么日子、现在是几点”。</p>
+<div class="tw"><table>
+<tr><th>列数</th><th>名称</th><th>怎么算</th><th>类型</th><th>为什么要</th></tr>
+<tr><td class="c">2</td><td class="k">月份 sin、cos</td><td>把 1–12 月放到一个圆上：sin(2π(月−1)/12)、cos(…)</td><td>全天</td><td>季节；圆形编码让 12 月和 1 月挨着，不会差 11</td></tr>
+<tr><td class="c">2</td><td class="k">年内第几天 sin、cos</td><td>同理，按 366 天一圈</td><td>全天</td><td>比月份更细的季节位置</td></tr>
+<tr><td class="c">7</td><td class="k">星期 one-hot</td><td>7 个 0/1，今天是周几那一位为 1（编码 1 = 周日）</td><td>全天</td><td>工作日和周末负荷、电价不同</td></tr>
+<tr><td class="c">1</td><td class="k">是否周末</td><td>周六或周日为 1</td><td>全天</td><td>周末净负荷平均低约 2.1 GW</td></tr>
+<tr><td class="c">24</td><td class="k">小时 one-hot</td><td>第 t 行只有第 t 位是 1</td><td>逐小时</td><td>让模型给每个小时一个自己的基准价（比如傍晚高峰本来就贵）</td></tr>
+</table></div>
+
+<h3 class="g"><span class="sw" style="background:#6ea6e6"></span>负荷 13 列</h3>
+<p class="gp">看今天的净负荷预测 f。净负荷越高，电价一般越高。数值都除以 10,000（单位变成 10 GW），之后还会再标准化。</p>
+<div class="tw"><table>
+<tr><th>列数</th><th>名称</th><th>怎么算</th><th>类型</th></tr>
+<tr><td class="c">1</td><td class="k">预测值</td><td>f<sub>t</sub></td><td>逐小时</td></tr>
+<tr><td class="c">1</td><td class="k">减去当天均值</td><td>f<sub>t</sub> − 今天 24 小时的平均：这小时比今天平均高多少</td><td>逐小时</td></tr>
+<tr><td class="c">1</td><td class="k">和昨天的预测比</td><td>f<sub>t</sub> − 昨天同一小时的预测</td><td>逐小时</td></tr>
+<tr><td class="c">1</td><td class="k">爬坡</td><td>f<sub>t</sub> − f<sub>t−1</sub>；第 1 小时减的是昨天第 24 小时的实际值</td><td>逐小时</td></tr>
+<tr><td class="c">1</td><td class="k">下一小时变化</td><td>f<sub>t+1</sub> − f<sub>t</sub>；第 24 小时记 0</td><td>逐小时</td></tr>
+<tr><td class="c">1</td><td class="k">排名</td><td>这小时在今天 24 小时里排第几（0 = 最低，1 = 最高）</td><td>逐小时</td></tr>
+<tr><td class="c">5</td><td class="k">全天统计</td><td>今天预测的均值、最大值、最小值、标准差、峰谷差</td><td>全天</td></tr>
+<tr><td class="c">2</td><td class="k">峰谷位置</td><td>最高和最低出现在第几小时（÷23 缩到 0–1）</td><td>全天</td></tr>
+</table></div>
+
+<h3 class="g"><span class="sw" style="background:#d9b84a"></span>电价 20 列</h3>
+<p class="gp">看过去 7 天的电价 Λ。电价有很强的“惯性”，最近的价格是最好的线索。</p>
+<div class="tw"><table>
+<tr><th>列数</th><th>名称</th><th>怎么算</th><th>类型</th></tr>
+<tr><td class="c">7</td><td class="k">滞后电价</td><td>这一小时在 1 天前、2 天前 … 7 天前的电价</td><td>逐小时</td></tr>
+<tr><td class="c">1</td><td class="k">这小时 7 天均值</td><td>上面 7 个数的平均（“7 日均值”成员模型就是它）</td><td>逐小时</td></tr>
+<tr><td class="c">1</td><td class="k">这小时 7 天标准差</td><td>这小时最近价格波动有多大</td><td>逐小时</td></tr>
+<tr><td class="c">1</td><td class="k">相对总水平</td><td>这小时 7 天均值 − ℓ：这小时一般比平均贵多少</td><td>逐小时</td></tr>
+<tr><td class="c">1</td><td class="k">昨天偏离</td><td>昨天这小时 − 这小时 7 天均值</td><td>逐小时</td></tr>
+<tr><td class="c">1</td><td class="k">负价比例</td><td>这小时 7 天里有几天电价 &lt; 0（比例）</td><td>逐小时</td></tr>
+<tr><td class="c">1</td><td class="k">总水平 ℓ</td><td>过去 7 天全部 168 个电价的平均</td><td>全天</td></tr>
+<tr><td class="c">2</td><td class="k">昨天均价</td><td>昨天 24 小时均价，以及它减 ℓ</td><td>全天</td></tr>
+<tr><td class="c">1</td><td class="k">趋势</td><td>7 个日均价做直线拟合的斜率：最近一周电价在涨还是跌（$/MWh 每天）</td><td>全天</td></tr>
+<tr><td class="c">1</td><td class="k">总波动</td><td>168 个电价的标准差</td><td>全天</td></tr>
+<tr><td class="c">2</td><td class="k">昨天最高、最低</td><td>昨天 24 小时里的最高价和最低价</td><td>全天</td></tr>
+<tr><td class="c">1</td><td class="k">总负价比例</td><td>168 个电价里负价的比例</td><td>全天</td></tr>
+</table></div>
+
+<h3 class="g"><span class="sw" style="background:#5dbb85"></span>负荷历史 8 列</h3>
+<p class="gp">看过去实际发生了什么，以及官方预测错了多少。误差 = 实际 L − 预测 F。如果预测最近总在某些小时偏低，今天很可能也偏低。</p>
+<div class="tw"><table>
+<tr><th>列数</th><th>名称</th><th>怎么算</th><th>类型</th></tr>
+<tr><td class="c">1</td><td class="k">昨天实际负荷</td><td>昨天这一小时的实际净负荷</td><td>逐小时</td></tr>
+<tr><td class="c">1</td><td class="k">今天比昨天实际</td><td>f<sub>t</sub> − 昨天这小时的实际值</td><td>逐小时</td></tr>
+<tr><td class="c">1</td><td class="k">昨天误差</td><td>昨天这小时的实际 − 预测</td><td>逐小时</td></tr>
+<tr><td class="c">2</td><td class="k">这小时误差统计</td><td>这小时 7 天误差的均值（系统性偏差）和标准差（预测靠不靠谱）</td><td>逐小时</td></tr>
+<tr><td class="c">2</td><td class="k">全天误差统计</td><td>7 天 × 24 小时全部误差的均值和标准差</td><td>全天</td></tr>
+<tr><td class="c">1</td><td class="k">实际负荷总均值</td><td>过去 7 天实际净负荷的平均</td><td>全天</td></tr>
+</table></div>
+
+<h3 class="g"><span class="sw" style="background:#ee9a66"></span>隐含电价 4 列</h3>
+<p class="gp">先用过去 7 天的 168 个点拟合一条直线“电价 ≈ a + b × 实际净负荷”，再把今天的负荷预测代进去，得到“按最近一周的规律，今天各小时大概该是什么价”。</p>
+<div class="tw"><table>
+<tr><th>列数</th><th>名称</th><th>怎么算</th><th>类型</th></tr>
+<tr><td class="c">1</td><td class="k">隐含电价</td><td>a + b · f<sub>t</sub></td><td>逐小时</td></tr>
+<tr><td class="c">1</td><td class="k">隐含电价减均值</td><td>上一列减去它的当天平均，只保留小时间的高低</td><td>逐小时</td></tr>
+<tr><td class="c">2</td><td class="k">拟合系数 a、b</td><td>b 大说明最近电价对负荷很敏感</td><td>全天</td></tr>
+</table></div>
+
+<h3 class="g">其余三项</h3>
+<div class="tw"><table>
+<tr><th>名称</th><th>形状</th><th>是什么</th><th>谁用</th></tr>
+<tr><td class="k">λ 真实电价</td><td class="c">24</td><td>这一天 24 小时实际的日前电价，也就是“答案”。推理时看不到。</td><td>Ridge 的目标、SPO+ 损失、算收益</td></tr>
+<tr><td class="k">ℓ 价格水平</td><td class="c">1</td><td>过去 7 天 168 个电价的平均。模型不直接预测价格，而是预测“价格 − ℓ”，最后再加回来：\(\hat c=\ell+Xw+b\)。这样模型只需学相对高低，不用追整体水平的漂移。</td><td>所有成员（推理时也用，它只来自历史）</td></tr>
+<tr><td class="k">p* oracle 方案</td><td class="c">3×24</td><td>假设提前知道 λ，用 LP（无损）或 MILP（有损）求出的最优净交换量 p（正 = 充电，负 = 放电，单位 MWh）。因为今天的最优方案取决于早上有多少电，所以从 0、2.5、5 MWh 三种起始电量各算一次，SPO+ 损失对三种情况取平均。训练前一次算好，不随模型变。</td><td>只有 SPO+</td></tr>
+</table></div>
+<p class="note">核对来源：src/data/features.py（hourly_features、_calendar、_implied）和 src/models/linear_dfl.py（e0_states、fit_ridge）。</p>
+</section>
+
+<section>
+<p class="eyebrow">CONCEPTS</p>
+<h2>原理补充：训练里几个关键概念</h2>
+<p class="intro">上面步骤里出现的 oracle、SPO+ 损失、梯度、Adam、α 和“折”，在这里逐个说清楚。</p>
+
+<h3 class="g">1. Oracle：提前知道答案的求解器</h3>
+<p class="cp">oracle 原意是“神谕”。这里指：把一天的真实电价 \(\lambda\) 交给求解器，算出这天理论上最好的充放电方案。它其实就是我们的调度器本身（无损用 LP，有损用 MILP），区别只在喂进去的价格：喂真实电价 \(\lambda\) 得到 <b>\(p^*\)</b>（最优方案，只有训练时能算）；喂预测电价 \(\hat c\)，得到我们实际会执行的方案。</p>
+
+<h3 class="g">2. 损失函数 SPO+</h3>
+<p class="cp"><b>符号：</b>\(p\in\mathbb R^{24}\) 是每小时净交换量，正 = 充电（买电），负 = 放电（卖电）。一天的买电成本是 \(\lambda^\top p\)，收益是 \(-\lambda^\top p\)。\(P\) 是所有满足电池约束的方案。最优方案和“按预测做的方案”分别是</p>
+<div class="f">$$p^*=\arg\min_{p\in P}\ \lambda^\top p,\qquad p(\hat c)=\arg\min_{p\in P}\ \hat c^\top p$$</div>
+<p class="cp"><b>真正关心的是 regret（少赚的钱）：</b></p>
+<div class="f">$$\mathrm{regret}(\hat c,\lambda)=\lambda^\top p(\hat c)-\lambda^\top p^*\ \ \ge 0$$</div>
+<p class="cp">问题是 \(p(\hat c)\) 是“跳变”的：\(\hat c\) 动一点，方案通常完全不变，到某个点又突然换方案。所以 regret 对 \(\hat c\) 的导数几乎处处是 0，没法用梯度训练。</p>
+<p class="cp"><b>SPO+（Elmachtoub &amp; Grigas, 2022）是 regret 的一个凸上界，可以求梯度：</b></p>
+<div class="f">$$\ell_{\mathrm{SPO+}}(\hat c,\lambda)=\max_{p\in P}\,(\lambda-2\hat c)^\top p\;+\;2\hat c^\top p^*\;-\;\lambda^\top p^*$$</div>
+<p class="cp">把 max 写成 min，就是代码里的形式，其中 \(\tilde p\) 是把“价格” \(2\hat c-\lambda\) 交给 oracle 解出来的方案：</p>
+<div class="f">$$\ell_{\mathrm{SPO+}}=-(2\hat c-\lambda)^\top\tilde p+2\hat c^\top p^*-\lambda^\top p^*,\qquad \tilde p=\arg\min_{p\in P}\,(2\hat c-\lambda)^\top p$$</div>
+<p class="cp"><b>实际训练的目标：</b>每天对 3 种起始电量 \(s_0\in\{0,2.5,5\}\) 各算一次，对一批 \(B\)（16 天）取平均，再除以训练开始时的值 \(L_0\)（让它从 1 左右起步），最后加锚定项（\(\kappa\) 最后选的是 0）：</p>
+<div class="f">$$J(\theta)=\frac{1}{L_0}\cdot\frac{1}{3|B|}\sum_{i\in B}\ \sum_{s_0}\ \ell_{\mathrm{SPO+}}\big(\hat c_i(\theta),\lambda_i;\,s_0\big)\;+\;\frac{\kappa}{2}\,\lVert\theta-\theta_0\rVert^2$$</div>
+
+<h3 class="g">3. 为什么是 \(2\hat c-\lambda\)，这个 2 哪来的</h3>
+<p class="cp"><b>推导：</b>\(p(\hat c)\) 是按 \(\hat c\) 选的最优方案，所以 \(\hat c^\top p(\hat c)\le \hat c^\top p^*\)。于是</p>
+<div class="f">$$\lambda^\top p(\hat c)=\big[\lambda^\top p(\hat c)-2\hat c^\top p(\hat c)\big]+2\hat c^\top p(\hat c)\;\le\;\max_{p\in P}\,(\lambda-2\hat c)^\top p+2\hat c^\top p^*$$</div>
+<p class="cp">两边减去 \(\lambda^\top p^*\)，就得到 \(\mathrm{regret}\le\ell_{\mathrm{SPO+}}\)。2 换成别的正数，这个上界也成立；论文选 2，是因为此时损失是凸的、在 \(\hat c=\lambda\) 时正好等于 0，并且论文证明了在一定条件下最小化它和最小化 regret 一致。</p>
+<p class="cp"><b>直观理解：</b>\(2\hat c-\lambda=\hat c+(\hat c-\lambda)\)，相当于把预测沿着它出错的方向再推远一倍，得到一个“夸大了错误的价格”。损失问的是：如果按这个夸大后的价格做决策，会差多少。</p>
+
+<h3 class="g">4. 梯度 \(2(p^*-\tilde p)\) 为什么能直接算</h3>
+<p class="cp">对 \(\hat c\) 求导时 \(\tilde p\) 可以当常数（数学上成立）。损失里只有 \(-2\hat c^\top\tilde p\) 和 \(+2\hat c^\top p^*\) 两项含 \(\hat c\)：</p>
+<div class="f">$$\frac{\partial \ell_{\mathrm{SPO+}}}{\partial \hat c}=2\,(p^*-\tilde p)$$</div>
+<p class="cp">所以不需要对求解器求导，每天解一次 LP / MILP 得到 \(\tilde p\) 就够了。再按 \(\hat c_t=\ell+x_t^\top w+b\) 传到参数上：</p>
+<div class="f">$$\frac{\partial \ell}{\partial w}=\sum_{t=1}^{24}2\,(p^*_t-\tilde p_t)\,x_t,\qquad \frac{\partial \ell}{\partial b}=\sum_{t=1}^{24}2\,(p^*_t-\tilde p_t)$$</div>
+<p class="cp"><b>直观理解：</b>某小时最优方案比 \(\tilde p\) 充得多（\(p^*_t&gt;\tilde p_t\)）时，梯度为正，梯度下降会把这小时的预测价格压低。这小时显得更便宜，下次方案就多充一点，往最优方案靠拢。注意：有损电池的可行集不是凸的（PDF 也提到），SPO+ 的理论保证严格来说不成立，但梯度照样这样算，实验里有效。</p>
+
+<h3 class="g">5. Adam：改进版梯度下降</h3>
+<p class="cp">普通梯度下降每步是 \(\theta\leftarrow\theta-\eta\,g\)。Adam 多做了两件事：① <b>动量</b>：用最近梯度的滑动平均代替这一步的梯度，方向更稳，不来回抖。② <b>自适应步长</b>：每个参数除以自己最近梯度大小的均方根，梯度一直很大的参数步子小一点，很小的就大一点。</p>
+<div class="f">$$m\leftarrow 0.9\,m+0.1\,g,\qquad v\leftarrow 0.999\,v+0.001\,g^2,\qquad \theta\leftarrow\theta-\eta\,\frac{\hat m}{\sqrt{\hat v}+10^{-8}},\quad \eta=0.02$$</div>
+<p class="cp">\(\hat m,\hat v\) 是去掉起步偏差后的 \(m,v\)（第 \(k\) 步除以 \(1-0.9^k\)、\(1-0.999^k\)）。每轮把训练天打乱，每 16 天一批，每批更新一次参数。</p>
+
+<h3 class="g">6. \(\alpha=1000\)：Ridge 的惩罚强度</h3>
+<div class="f">$$\min_{w,b}\ \sum_{i,t}\big(x_{it}^\top w+b-y_{it}\big)^2+\alpha\,\lVert w\rVert^2,\qquad y_{it}=\lambda_{it}-\ell_i$$</div>
+<p class="cp">第一项要预测准，第二项惩罚系数太大。\(\alpha\) 越大，系数被压得越小，模型越稳、越不容易过拟合。81 列里有很多高度相关的列（比如 7 个滞后电价），不加惩罚，系数容易互相抵消、变得很大。\(\alpha\) 本身没有物理意义，是 Method 1 在 {1, 10, 100, 1000} 里按验证收益选出来的。作为参照，第 2 折有 244 × 24 = 5,856 个“天 × 小时”样本。</p>
+
+<h3 class="g">7. 第 1 折和第 2 折：不是两个 batch</h3>
+<p class="cp">每一折是<b>一次完整、独立的“模拟考”</b>：第 1 折用 1–6 月训练、7–8 月验证；第 2 折用 1–8 月训练、9–10 月验证。两折都<b>从零开始</b>训练，第 2 折不接着第 1 折的模型继续训。它们唯一的联系在最后：同一组权重在两折上的验证收益相加，用来选权重（第 8 步）。batch 是一折内部、训练 SPO+ 时的概念：随机取 16 天算一次梯度。</p>
+<pre class="tree">折（第 1 折 / 第 2 折 / 测试 / 全量）    各自从零独立训练
+ └ 成员模型：7 日均值、Ridge（一步解出）、SPO+（下面迭代）
+    └ 轮 epoch：所有训练天过一遍（最多 40 轮）
+       └ 批 batch：随机 16 天，算一次梯度，Adam 更新一次
+          └ 天：24 小时，3 种起始电量各算一次损失</pre>
+<p class="cp"><b>从头到尾：</b>第 1 折训练 → 在 7–8 月得到 66 个收益；第 2 折重新训练 → 在 9–10 月得到 66 个收益；两折相加选权重；用 1–10 月重训、套上这组权重，在 11–12 月测试一次；最后用 366 天重训导出。两折覆盖夏季和秋季，权重不会只适合一个季节；训练窗口越来越长，是在模拟“任何时候都只能用过去的数据”。</p>
+<p class="note">核对来源：src/models/linear_dfl.py（spo 损失与梯度、Adam、e0_states、train_dfl）、results/method1/archive/run2/selection.json（α 网格）、results/method2/run1_full/exp1_simplex_all_points.csv 与 SUMMARY.md（第 8 步表格）。</p>
+</section>
+<section>
+<p class="eyebrow">ARCHITECTURE</p>
+<h2>训练的整体架构</h2>
+<p class="intro">三路样本数据进三个成员模型：7 日均值不训练，Ridge 一步解出，SPO+ 从 Ridge 出发、在训练里反复调用调度器。三个成员在验证折上选权重，最后合成一个线性模型导出。</p>
+<div class="fig"><svg id="arch" viewBox="0 0 1000 560" role="img" aria-label="训练架构图：数据、每日样本、三个成员模型、验证折选权重、导出"></svg></div>
+<p class="note">青色箭头是“决策通路”：这些地方调用了真正的调度器（LP / MILP），也就是训练和选择看的是做出来的充放电决策赚多少钱，而不只是价格预测准不准。</p>
+</section>
+</div>
+<script>
+{
+const S=document.getElementById("arch");
+const INK="#1d1d1d",MUTE="#666",TEAL="#0f6e78",TF="#e1f1f2",GF="#f0f1f1";
+const t=(x,y,s,o={})=>`<text x="${x}" y="${y}" font-size="${o.fs||13}" ${o.w?`font-weight="${o.w}"`:""} ${o.a?`text-anchor="${o.a}"`:""} ${o.c?`style="fill:${o.c}"`:""} ${o.m?'class="m"':""}>${s}</text>`;
+function box(x,y,w,h,title,sub,kind){
+  const st={plain:["#fff",INK,""],frozen:[GF,"#888","5 4"],teal:[TF,TEAL,""],tealEdge:["#fff",TEAL,""]}[kind];
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${st[0]}" stroke="${st[1]}" stroke-width="${kind==="teal"?1.8:1.3}" ${st[2]?`stroke-dasharray="${st[2]}"`:""}/>`+
+    t(x+13,y+24,title,{fs:14,w:700})+(sub?t(x+13,y+44,sub,{fs:11.5,c:MUTE}):"");
+}
+const arr=(pts,c=INK,o={})=>`<path d="M${pts.map(p=>p.join(" ")).join("L")}" fill="none" stroke="${c}" stroke-width="${o.sw||1.4}" ${o.d?`stroke-dasharray="${o.d}"`:""} marker-end="url(#${c===TEAL?"at":"ak"})"/>`;
+let s=`<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#777"/></marker>
+<marker id="at" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="${TEAL}"/></marker></defs>`;
+// column heads
+[[30,"数据"],[250,"每日样本"],[480,"三个成员模型"],[730,"验证折上选权重"]].forEach(([x,h])=>s+=t(x,34,h,{fs:12.5,c:MUTE}));
+const R=[62,152,242],H=58;
+// column 1
+s+=box(30,R[0],180,H,"历史 + 当天输入","过去 7 天 F、L、Λ 与 f","plain");
+s+=box(30,R[1],180,H,"真实电价 λ","每天 24 个，只在训练里用","plain");
+s+=box(30,R[2],180,H,"电池参数","5 MWh · ±2.5 · η","plain");
+// column 2
+s+=box(250,R[0],190,H,"特征 X","24×81，只用训练天标准化","plain");
+s+=box(250,R[1],190,H,"目标 y = λ − ℓ","24 个，Ridge 用","plain");
+s+=box(250,R[2],190,H,"oracle 方案 p*","起始电量 0 / 2.5 / 5，3×24","tealEdge");
+// column 3
+s+=box(480,R[0],200,H,"① 7 日均值","固定系数，不训练","frozen");
+s+=box(480,R[1],200,H,"② Ridge","均方误差，α = 1000，闭式解","plain");
+s+=box(480,R[2],200,H,"③ SPO+","Adam，从 Ridge 起步","teal");
+// row arrows col1 -> col2
+s+=arr([[210,R[0]+29],[248,R[0]+29]])+arr([[210,R[1]+29],[248,R[1]+29]]);
+s+=arr([[210,R[2]+29],[248,R[2]+29]],TEAL,{sw:2});
+s+=arr([[120,R[1]+H],[120,R[1]+H+8],[230,R[1]+H+8],[230,R[2]+15],[248,R[2]+15]]); // lambda -> p*
+// X feeds every member (bus)
+s+=`<path d="M440 ${R[0]+29} L460 ${R[0]+29} L460 ${R[2]+20}" fill="none" stroke="#777" stroke-width="1.4"/>`;
+s+=arr([[460,R[0]+29],[478,R[0]+29]])+arr([[460,R[1]+20],[478,R[1]+20]])+arr([[460,R[2]+20],[478,R[2]+20]]);
+s+=arr([[440,R[1]+40],[478,R[1]+40]]);
+s+=arr([[440,R[2]+42],[478,R[2]+42]],TEAL,{sw:2});
+// ridge -> spo init
+s+=arr([[640,R[1]+H],[640,R[2]-2]],"#777",{d:"4 3"})+t(648,R[1]+H+20,"起点",{fs:11.5,c:MUTE});
+// holdout box
+s+=box(480,348,200,70,"留出集：最后 15% 的天","按实际 regret 选轮数和 κ","tealEdge");
+s+=arr([[560,348],[560,R[2]+H+2]],TEAL,{sw:2});
+s+=t(480,438,"每轮：预测价格 → 调度器解方案 →",{fs:11.5,c:MUTE})+t(480,454,"算 SPO+ 损失和梯度，Adam 更新",{fs:11.5,c:MUTE});
+// selection container
+s+=`<rect x="730" y="52" width="245" height="310" rx="10" fill="#fafafa" stroke="#888" stroke-width="1.3" stroke-dasharray="5 4"/>`;
+s+=t(746,78,"第 1 折 + 第 2 折",{fs:13,w:700})+t(746,96,"验证月份，用真实电价打分",{fs:11.5,c:MUTE});
+s+=box(746,112,213,58,"按权重混合预测","a₁·预测₁ + a₂·预测₂ + a₃·预测₃","plain");
+s+=box(746,192,213,58,"调度器逐天运行","电量带到下一天","teal");
+s+=box(746,272,213,58,"66 组里收益最高","步长 0.1，两种电池分开选","plain");
+s+=arr([[852,170],[852,190]])+arr([[852,250],[852,270]],TEAL,{sw:2});
+// members -> container
+[R[0],R[1],R[2]].forEach((y,k)=>{const yy=y+29;s+=arr([[680,yy],[705,yy],[705,141],[744,141]].slice(0,k===0?4:4))});
+// export
+s+=`<rect x="700" y="420" width="275" height="96" rx="9" fill="#fff" stroke="${INK}" stroke-width="1.6"/>`;
+s+=t(716,446,"导出：全部 366 天重训",{fs:14,w:700})+t(716,468,"系数按权重平均 → 一个线性模型",{fs:12})+t(716,490,"lossless.npz · lossy.npz",{fs:12,m:1})+t(716,507,"coef 81 · intercept · x_mean · x_scale",{fs:11,c:MUTE,m:1});
+s+=arr([[852,362],[852,418]]);
+s+=t(862,396,"选定权重",{fs:11.5,c:MUTE});
+// legend
+const ly=540;
+s+=`<rect x="30" y="${ly-12}" width="22" height="14" rx="3" fill="${GF}" stroke="#888" stroke-dasharray="4 3"/>`+t(60,ly,"不训练",{fs:12});
+s+=`<rect x="130" y="${ly-12}" width="22" height="14" rx="3" fill="${TF}" stroke="${TEAL}" stroke-width="1.6"/>`+t(160,ly,"迭代中调用调度器",{fs:12});
+s+=`<rect x="290" y="${ly-12}" width="22" height="14" rx="3" fill="#fff" stroke="${TEAL}"/>`+t(320,ly,"用调度器算出的量",{fs:12});
+s+=`<rect x="450" y="${ly-12}" width="22" height="14" rx="3" fill="#fff" stroke="${INK}"/>`+t(480,ly,"普通计算 / 闭式解",{fs:12});
+s+=`<path d="M610 ${ly-5} L640 ${ly-5}" stroke="${TEAL}" stroke-width="2" marker-end="url(#at)"/>`+t(648,ly,"青色箭头：决策通路",{fs:12});
+S.innerHTML=s;
+}
+</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>document.addEventListener("DOMContentLoaded",()=>{if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"\\(",right:"\\)",display:false}],ignoredTags:["script","noscript","style","textarea","pre","code","svg"],throwOnError:false})});</script>
+</body>
+</html>
