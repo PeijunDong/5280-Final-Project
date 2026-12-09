@@ -8,6 +8,7 @@ tables are in `analysis/results/RESULTS.md`.
 
 ```bash
 .venv/bin/python analysis/run_analysis.py      # ~15 s; needs the existing results/ files listed below
+.venv/bin/python analysis/run_calendar.py      # ~5 s; calendar supplement, reads daily_records.csv
 ```
 
 ## What exists in the project (inspection)
@@ -132,6 +133,52 @@ By split: negative on validation in all four cases (−$97 to −$310), positive
 - Shortfall vs perfect daily against σ: Spearman −0.05 to 0.14. The dollars lost to forecast error barely depend on σ, so relative capture is higher on volatile days.
 
 **Negative-revenue days:** none, for any method, group or battery.
+
+## Calendar supplement: weekday, holidays, full-year season prices (`run_calendar.py`)
+
+Post-hoc only: the calendar is used to group days, never as a new model input. The existing models already
+get the weekday (Ridge / SPO+ features: weekday one-hot + weekend flag). Outputs: `calendar_*.csv`,
+`calendar_tests.json`, and `figS1_season_prices`, `figS2_weekday`, `figS3_holidays`.
+
+**Weekly cycle (full year, holidays excluded).** The weekend is clearly visible in both net load and price.
+- **Month-adjusted** means each day's value minus the mean of its own month.
+- **Net load.** Weekend days average −2.1 GW against weekdays (Sat −1.0, Sun −2.0); Mann–Whitney p ≈ 3e-14.
+- **Daily mean price.** Weekend days average −5.7 $/MWh (Sat −2.5, Sun −5.5); p ≈ 1e-7.
+- **Midday price.** The weekend difference is largest at midday: about 8 $/MWh on Mon–Fri vs −3 $/MWh on Sundays.
+- **Volatility and spread.** These do not differ by weekday (Kruskal p = 0.83 and 0.79). Arbitrage revenue therefore does not depend much on the weekday.
+- **p-values.** These are indicative only, because consecutive days are correlated.
+
+**Weekday effect on forecast error** (shortfall against perfect daily forecast, lossless, $/day):
+
+| forecast | Mon | Tue–Sun |
+|---|---|---|
+| yesterday's price | 28.9 | 12.4–16.9 |
+| 7-day mean | 12.6 | 9.1–13.3 |
+
+- Yesterday's price is worst on Monday, because it predicts a weekday from a Sunday. Its Monday capture is 91.4 %, against 94.1–96.9 % on other days. Saturday is its second worst day (16.9).
+- The 7-day mean averages a whole week, so it has no Monday problem.
+- M2 (Jul–Dec) has no Monday peak (6.2). Its largest shortfall is Wednesday, 12.4 ± 7.6.
+
+**Holidays.** The data set does not name its market, so the 2024 US holiday calendar is assumed. There are 13 days: the 6 NERC holidays, 5 other federal holidays, and Nov 29 and Dec 24. Each holiday is compared with the same weekday 1–2 weeks before and after.
+- **Net load is lower on most holidays.** Examples: Juneteenth −35 %, Christmas −28 %, Memorial Day −14 %, Thanksgiving −11 %. July 4, Veterans Day and MLK Day show no drop (about 0 to +2 %).
+- **Price.** It is lower on 10 of 13 holidays (median −5 $/MWh). MLK Day is +123 $/MWh, a single outlier.
+- **Hourly shape.** The month-adjusted hourly price shape of holidays correlates best with Saturday (r = 0.77) and Sunday (0.45), and negatively with Mon–Fri (−0.60). Holidays behave like weekend days.
+- **Revenue effect: not systematic.** Yesterday's price on the day after a holiday has a larger shortfall than the comparison days in only 6 of 13 cases.
+- **One large exception.** On Jul 5 (after Jul 4) the shortfall is $162, against $17 typically; the 7-day mean is $61 and M2 $51.
+- **Sample size.** With 13 holidays no statistical claim is possible.
+
+**Season prices (full year, all four seasons).** This table and figS1 fill the gap left by fig1, which can show spring only for the training-free rules.
+
+| season | mean price | daily σ | spread | negative h/day | out-of-sample for trained models |
+|---|---|---|---|---|---|
+| Spring (Mar–May, 92 d) | 12.2 | 27.5 | 72.2 | 9.0 | no |
+| Summer (Jun–Aug, 92 d) | 36.3 | 20.0 | 80.1 | 1.2 | Jul–Aug only |
+| Fall (Sep–Nov, 91 d) | 36.0 | 19.0 | 60.2 | 1.4 | yes |
+| Winter (Dec+Jan–Feb, 91 d) | 46.4 | 17.3 | 49.4 | 1.2 | Dec only |
+
+- In spring, prices are negative between 09:00 and 17:00 on 75–100 % of days (hours 9–17).
+- In the other seasons this happens on at most 23 % of days.
+- Summer has the highest evening peak, about 95 $/MWh at hour 20.
 
 ## Limitations
 

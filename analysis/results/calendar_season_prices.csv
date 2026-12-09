@@ -1,0 +1,5 @@
+season,months,n_days,price_mean,price_volatility,price_spread,negative_price_hours,min_price,max_price,out_of_sample_for_trained_models
+Spring,Mar–May,92,12.1989,27.5181,72.2166,8.9674,-67.0821,65.0,no
+Summer,Jun–Aug,92,36.2901,19.9995,80.0709,1.2283,-38.5458,531.7936,Jul–Aug only
+Fall,Sep–Nov,91,36.0194,18.9912,60.1855,1.3516,-10.21,614.4207,yes
+Winter,Dec+Jan–Feb,91,46.3873,17.3394,49.3904,1.1868,-31.01,253.4748,Dec only

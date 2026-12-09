@@ -1,0 +1,36 @@
+{
+  "price_mean_month_adj": {
+    "weekday_mean": 1.674517288611469,
+    "weekend_mean": -4.0091808160024645,
+    "difference": -5.683698104613933,
+    "mann_whitney_p": 1.3443851936356076e-07,
+    "kruskal_7_days_p": 2.9267681712023067e-05
+  },
+  "net_load_gw_month_adj": {
+    "weekday_mean": 0.6246959853756369,
+    "weekend_mean": -1.4956663496012852,
+    "difference": -2.120362334976922,
+    "mann_whitney_p": 3.355314127891423e-14,
+    "kruskal_7_days_p": 4.6113214195686346e-12
+  },
+  "price_volatility": {
+    "weekday_mean": 21.262472101701277,
+    "weekend_mean": 20.829519935720555,
+    "difference": -0.4329521659807227,
+    "mann_whitney_p": 0.37988171168641505,
+    "kruskal_7_days_p": 0.8345002881422393
+  },
+  "price_spread": {
+    "weekday_mean": 69.13671273092368,
+    "weekend_mean": 59.04980557692308,
+    "difference": -10.086907154000599,
+    "mann_whitney_p": 0.6394139903939595,
+    "kruskal_7_days_p": 0.7934129567007284
+  },
+  "holiday_profile_correlation": {
+    "Mon\u2013Fri": -0.6041966551013327,
+    "Sat": 0.7658587413721497,
+    "Sun": 0.4523049677739149
+  },
+  "note": "Days are autocorrelated, so p-values are indicative only. Month-adjusted = daily value minus the mean of the same month's non-holiday days. Holidays are excluded from the weekday groups."
+}

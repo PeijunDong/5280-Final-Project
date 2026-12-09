@@ -286,7 +286,9 @@ methods, with no retraining. It runs from the saved out-of-sample forecasts as o
 method and battery, plus a full-year run for the training-free rules. Outputs:
 `analysis/results/daily_records.csv` (the unified daily record), RQ tables (`rq*.csv`, `RESULTS.md`),
 6 figures (PNG 300 dpi + PDF) in `analysis/results/figures/`, and the technical notes in
-`analysis/ANALYSIS_NOTES.md`. Run with `.venv/bin/python analysis/run_analysis.py` (~15 s).
+`analysis/ANALYSIS_NOTES.md`. Run with `.venv/bin/python analysis/run_analysis.py` (~15 s), then
+`.venv/bin/python analysis/run_calendar.py` for the calendar supplement (weekday cycle, US holidays,
+full-year season prices; `calendar_*.csv`, `figS1`–`figS3`).
 
 ## 6. Reproduce
 
