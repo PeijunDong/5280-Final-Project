@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Battery Scheduler Pipeline</title>
+<meta name="claude:search" content="An interactive paper-style architecture diagram of a predict-then-optimize battery scheduler for day-ahead electricity markets. Two lanes show daily inference (inputs, features, a blended linear price model, LP or MILP scheduler, repair, evaluator) and offline training (data, expanding-window folds, model fitting, selection, export). Click a block to read what it does; switch between the lossless and lossy battery.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Noto+Sans+SC:wght@400;600&display=swap">
+<style>
+/* VOICE work: a methods figure from a paper, explained block by block
+   IDEA a scientific plate: one large figure, leader-style labels, a caption, a key below
+   PICTURE the two-lane pipeline itself, inference above and training below, clickable
+   COLOUR white, ink #10131a, prussian #0b4f8a for inference, carmine #c1121f for training
+   TYPE Literata for the figure and titles, Noto Sans SC for the Chinese notes
+   LAYOUT title across the top, figure full width, then notes and key numbers in two columns; stacked on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaef);--mute:light-dark(#5b6170,#9aa1b0);--rule:light-dark(#d9dce3,#2a303b);--pru:light-dark(#0b4f8a,#6fa8dc);--car:light-dark(#c1121f,#f0727b);--lane1:light-dark(#eef4fa,#141c26);--lane2:light-dark(#fbf0f0,#1d1517);--node:light-dark(#ffffff,#161a21);--chip:light-dark(#f4f6f9,#1e232c)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans SC","Literata",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:600 clamp(30px,4vw,44px)/1.05 Literata,Georgia,serif;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+.lede{margin:0;max-width:62em;color:var(--mute)}
+.bar{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;margin:18px 0 12px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible,.node:focus-visible{outline:3px solid var(--pru);outline-offset:2px}
+.lab{font-size:14px;color:var(--mute)}
+.scroll{overflow-x:auto;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+figure{margin:0}
+svg.plate{display:block;width:100%;min-width:980px;height:auto}
+svg text{font-family:Literata,Georgia,serif;fill:var(--ink)}
+svg .t{font-size:15px;font-weight:600}
+svg .s{font-size:13px;fill:var(--mute)}
+svg .m{font-size:13px}
+svg .ln{font-size:14px;font-weight:600}
+svg .halo{paint-order:stroke;stroke:var(--bg);stroke-width:5px}
+.node{cursor:pointer}
+.node rect.box{fill:var(--node);stroke:var(--rule);stroke-width:1.2}
+.node:hover rect.box{stroke:var(--ink)}
+.node.on rect.box{stroke:var(--pru);stroke-width:2.4}
+.node.tr.on rect.box{stroke:var(--car)}
+.dim{opacity:.22;transition:opacity .25s}
+figcaption{font-size:14px;color:var(--mute);padding:10px 0 0;max-width:70em}
+.cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;margin-top:22px}
+.panel h2,.key h2{font:600 22px/1.2 Literata,Georgia,serif;margin:0 0 6px}
+.panel .where{font-size:14px;color:var(--mute);margin:0 0 10px}
+.panel code,.key code{font-size:14px;overflow-wrap:anywhere}
+.panel ul{margin:6px 0 0;padding-left:1.2em}
+.panel li{margin:4px 0}
+.key table{width:100%;border-collapse:collapse;font-size:15px}
+.key th,.key td{padding:7px 6px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+.key td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.key .note{font-size:13px;color:var(--mute);margin:8px 0 0}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.tok{display:none}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+<h1>Battery scheduler pipeline</h1>
+<p class="lede">先预测再优化：每天用 9 个输入预测当天 24 个电价，再用 LP / MILP 排出 24 小时充放电。上面一条是提交代码里每天实际运行的推理流程，下面一条是离线训练和模型选择。点任意方块看它在做什么、对应哪个文件；切换电池会同时更新图中的权重和优化器。</p>
+<div class="bar">
+  <span class="lab">电池</span>
+  <div class="seg" id="bat"><button data-v="lossless" aria-pressed="true">Lossless η = 1</button><button data-v="lossy" aria-pressed="false">Lossy η = 0.95</button></div>
+  <span class="lab">显示</span>
+  <div class="seg" id="mode"><button data-v="both" aria-pressed="true">Both</button><button data-v="inf" aria-pressed="false">Inference</button><button data-v="train" aria-pressed="false">Training</button></div>
+</div>
+</div></div>
+
+<div class="scroll"><div class="wrap" style="padding:0 max(2vw,8px)">
+<figure>
+<svg class="plate" id="plate" viewBox="0 0 1200 580" role="img" aria-label="Two-lane pipeline. Daily inference: nine inputs, feature builder, blended linear price model, LP or MILP scheduler, repair, evaluator, with stored energy fed back to the next day. Offline training: data, expanding-window folds, fitting of 7-day mean, Ridge and SPO+, selection on validation revenue, refit and export of the model file used at inference.">
+<defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+</defs>
+<g id="lane1">
+  <rect x="8" y="24" width="1184" height="262" rx="10" fill="var(--lane1)"/>
+  <text x="24" y="50" class="ln" style="fill:var(--pru)">Daily inference: schedule_lossless / schedule_lossy, once per trading day</text>
+  <g style="color:var(--pru)" fill="none" stroke="currentColor" stroke-width="1.6">
+    <path d="M1097 96V70H95V92" marker-end="url(#ah)"/>
+    <path d="M170 160H196" marker-end="url(#ah)"/><path d="M360 160H386" marker-end="url(#ah)"/>
+    <path d="M640 160H666" marker-end="url(#ah)"/><path d="M835 160H861" marker-end="url(#ah)"/>
+    <path d="M985 160H1011" marker-end="url(#ah)"/>
+  </g>
+  <text x="600" y="74" text-anchor="middle" class="s halo">end-of-day stored energy becomes tomorrow's initial_energy</text>
+  <g class="s" text-anchor="middle"><text x="185" y="150">9</text><text x="373" y="150">X</text><text x="653" y="150">ĉ</text><text x="848" y="150">p</text><text x="998" y="150">p̃</text></g>
+  <circle class="tok" r="5" fill="var(--pru)"><animateMotion dur="5s" repeatCount="indefinite" path="M95 160H1097"/></circle>
+</g>
+<g id="lane2">
+  <rect x="8" y="300" width="1184" height="272" rx="10" fill="var(--lane2)"/>
+  <text x="24" y="326" class="ln" style="fill:var(--car)">Offline training and selection: training_code/, nothing is trained at inference</text>
+  <g style="color:var(--car)" fill="none" stroke="currentColor" stroke-width="1.6">
+    <path d="M170 450H196" marker-end="url(#ah)"/><path d="M430 450H456" marker-end="url(#ah)"/>
+    <path d="M690 450H716" marker-end="url(#ah)"/><path d="M920 450H946" marker-end="url(#ah)"/>
+  </g>
+</g>
+<g id="links" fill="none" stroke-width="1.6">
+  <path d="M700 234V346" stroke="var(--car)" stroke-dasharray="5 4" marker-end="url(#ah)" style="color:var(--car)"/>
+  <path d="M1065 346V292H520V236" stroke="var(--bg)" stroke-width="8"/>
+  <path d="M1065 346V292H520V236" stroke="var(--car)" marker-end="url(#ah)" style="color:var(--car)"/>
+  <text x="710" y="262" class="s halo" style="stroke-width:4px">LP/MILP reused as the SPO+ oracle</text>
+  <text x="1055" y="284" class="s halo" text-anchor="end">models/*.npz, loaded on first call</text>
+</g>
+<g id="nodes"></g>
+</svg>
+<figcaption>Figure. Predict-then-optimize scheduler as submitted (Method 2 blend). Blue lane: what runs each trading day. Red lane: how the price model was fitted and chosen. The dashed link is the decision-focused part: the same optimizer computes the SPO+ loss during training. Symbols: ĉ predicted prices (24), p planned exchange (24, MWh, + charge), p̃ repaired schedule.</figcaption>
+</figure>
+</div></div>
+
+<div class="band"><div class="wrap cols">
+  <section class="panel" aria-live="polite"><h2 id="pt"></h2><p class="where" id="pw"></p><div id="pb"></div></section>
+  <section class="key"><h2>Key numbers</h2>
+    <table><tbody id="kt"></tbody></table>
+    <p class="note">收益为分折运行结果（每折开头电池满电），来自 <code>results/method2/run1_full/selection_blend.json</code>。验证 = 7–8 月 + 9–10 月，测试 = 11–12 月，只报告一次，不参与选择。</p>
+  </section>
+</div></div>
+
+<script>
+{
+const B={
+  lossless:{w:[0.6,0.1,0.3],opt:"LP (HiGHS)",optSub:"scipy linprog",eta:"η_in = η_out = 1",val:"43,675",test:"13,449",file:"models/lossless.npz"},
+  lossy:{w:[0.5,0.4,0.1],opt:"MILP (HiGHS)",optSub:"0/1 vars only where ĉ < 0",eta:"η_in = η_out = 0.95",val:"38,963",test:"11,075",file:"models/lossy.npz"}
+};
+let bat="lossless",sel="price";
+const N=[
+ {id:"inputs",lane:1,x:20,y:96,w:150,h:128,t:"Nine inputs",l:["month, day, weekday","initial_energy s","days_remaining","net-load forecast 24","past 7 d × 3 (24×7)"]},
+ {id:"features",lane:1,x:200,y:96,w:160,h:128,t:"Feature builder",l:["hourly layout","calendar, load, price","load history, implied","X: 24 × 81","standardised"]},
+ {id:"price",lane:1,x:390,y:96,w:250,h:128,t:"Price model (one linear)",chips:true,l:["ĉ = level + X·w + b"]},
+ {id:"opt",lane:1,x:670,y:96,w:165,h:136,t:"Scheduler",dyn:true,l:[]},
+ {id:"repair",lane:1,x:865,y:96,w:120,h:128,t:"Repair",l:["clip hour by hour","under exact","dynamics","always feasible"]},
+ {id:"eval",lane:1,x:1015,y:96,w:165,h:128,t:"Evaluator",l:["true prices λ","revenue −Σ λ·p","checks limits","carries energy over"]},
+ {id:"data",lane:2,x:20,y:350,w:150,h:200,t:"Teacher data",l:["7 history days","(Dec 2023)","+ 366 days of 2024","hourly price,","net load, forecast"]},
+ {id:"folds",lane:2,x:200,y:350,w:230,h:200,t:"Expanding-window folds",timeline:true,l:[]},
+ {id:"fit",lane:2,x:460,y:350,w:230,h:200,t:"Fit three members",l:["7-day mean: exact linear","Ridge: MSE, α = 1000","SPO+: init Ridge, Adam","κ ∈ {0, .01, .1, 1} → 0","epochs: hold-out regret","energy at start {0, 2.5, 5}"]},
+ {id:"select",lane:2,x:720,y:350,w:200,h:200,t:"Select on validation",l:["blend weights, step 0.1","κ, terminal value mode","metric: revenue","Jul–Aug + Sep–Oct","test Nov–Dec once"]},
+ {id:"export",lane:2,x:950,y:350,w:230,h:200,t:"Refit and export",dyn2:true,l:["all 366 days","w = Σ weightᵢ · wᵢ","81 coefficients + intercept"]}
+];
+const D={
+ inputs:["九个输入","schedule_lossless.py / schedule_lossy.py → pto_runtime/methods/traditional_pto/policy.py: schedule_day",
+  ["和 PDF 第 3 节完全一致：month、day、weekday（1 = 周日 … 7 = 周六）、initial_energy、days_remaining、今天的净负荷预测（24），以及过去 7 天的净负荷预测、实际净负荷、实际电价（各 24×7，第 1 列是昨天）。","当天的真实电价和真实净负荷看不到，只能等第二天作为历史输入。","days_remaining 只在跨天 terminal value 模式下会用到；提交版用 none，所以它不影响结果。","initial_energy 是评估器给的前一天结束时的电量；第一天是 5 MWh（满电）。"]],
+ features:["特征构造","src/data/features.py: clean, hourly_features",
+  ["每天 24 行，每行对应一个小时，共 81 个特征，并用训练集的均值和标准差做标准化。","日历：月份和一年中第几天的周期编码、星期几 one-hot、周末标记、小时 one-hot。","负荷：今天的净负荷预测，以及它的日内形状、爬坡、峰谷。","电价：过去 7 天的滞后值、每小时的均值和标准差、整体水平、趋势、负电价出现的频率。","负荷历史：过去的实际净负荷，以及过去的预测误差。","implied：用过去 7 天拟合电价和负荷的关系，再代入今天的负荷预测，得到一个推算电价。","全部只用 PDF 允许的输入，不会泄露当天的电价。"]],
+ price:["价格模型：三个成员混合成一个线性模型","src/models/linear_dfl.py: average_models; pto_runtime/models/inference.py",
+  ["目标是 level 模式：预测「当天电价 − 过去 7 天平均电价」，最后再把平均电价加回来。","三个成员都是同一组特征上的线性模型：7 天均值本身就是电价滞后特征的精确线性组合；Ridge 用 MSE 训练；SPO+ 从 Ridge 出发，用决策损失继续训练。","按权重把系数加起来，得到一个线性模型，所以推理时只需要一次矩阵乘法。","如果模型文件读不到，或者预测出 NaN，就退回用昨天的电价。"]],
+ opt:["调度优化",
+  "src/optimization/solvers.py: solve (_lossless / _lossy)",
+  ["把预测电价 ĉ 当成真实电价，求最大收益 −Σ ĉ·p，约束是每小时 ±2.5 MWh、电量在 0–5 MWh 之间，以及电池的电量动态。","无损：线性规划（scipy linprog，HiGHS）。","有损：可行集一般是非凸的（PDF 第 2 节）。电价为正时，同一小时既充又放不会更划算，所以按凸问题处理；只在预测电价为负的小时加 0/1 变量，用 scipy milp（HiGHS）。","terminal value = 0：只看当天，不给日末剩余电量估值。分析里发现跨天规划反而会亏（RQ3）。","如果精确求解失败，退回线性松弛；再失败就当天不动（全 0）。"]],
+ repair:["可行性修正","src/battery/model.py: repair",
+  ["从第 1 小时开始，按真实的电量动态逐小时截断充放电量，留 1e-9 的余量。","截断某个小时只会影响之后的电量，而之后的小时会基于更新后的电量继续截断，所以结果一定可行。","求解器给出的解本来就可行，所以这一步通常几乎不改；它是防止数值误差和异常输入的保险。","输出是 24 × 1 的数组，满足 PDF 的格式要求。"]],
+ eval:["评估器（课程提供）","PDF 第 5 节; 本地复现: src/evaluation/evaluator.py",
+  ["用当天的真实电价 λ 算收益 r = −Σ λ·p，并检查功率和电量约束。","当天结束时的电量作为第二天的 initial_energy，这就是图中最上面那条回路。","不可行、报错或超时会让整次评估直接失败，所以才有 repair 和多层兜底。","无损和有损电池分开评估，但用同一份测试数据。"]],
+ data:["老师提供的数据","data/initial_history.csv, data/training_data.csv; src/data/loader.py",
+  ["initial_history：2023 年 12 月的最后 7 天，只用来给第一天提供历史输入。","training_data：2024 年全年 366 天，每小时有电价、实际净负荷、净负荷预测，以及日期和星期几。","没有用任何外部数据（PDF 要求只用提供的数据）。"]],
+ folds:["按时间扩展的折","scripts/run_method2.py, scripts/run_blend_grid.py",
+  ["折 1：用 1–6 月训练，在 7–8 月验证。","折 2：用 1–8 月训练，在 9–10 月验证。","测试：用 1–10 月训练，在 11–12 月测试。","训练集总是早于验证集和测试集，避免用未来数据。","所有选择只看两个验证折；测试折只报告一次。"]],
+ fit:["训练三个成员","src/models/linear_dfl.py: fit_mean7_linear, Ridge, train (SPO+)",
+  ["7 天均值：不需要训练，直接写成特征的线性组合。","Ridge：最小化电价 MSE，α = 1000。","SPO+：从 Ridge 初始化，用 Adam 训练（学习率 0.02，每批 16 天，最多 40 轮）。损失是单日 regret 的 SPO+ 上界，每次计算都要调用上面的 LP / MILP，这就是图里的虚线。","每个训练日分别从 0、2.5、5 MWh 三种初始电量各算一次。","κ 把参数拉向 Ridge 初始值。在训练集最后 15% 的天（按时间）上按实际 regret 选 κ 和训练轮数；两种电池最后都选了 κ = 0。","loss 是按天平均的，不是全年利润。"]],
+ select:["在验证集上选择","results/method2/run1_full/, results/method2/run2_blend_grid/",
+  ["三个权重按 0.1 的步长在所有组合里搜索，用两个验证折的总收益（真实电价结算）来选。","terminal value 模式也在这里选，结果是 none。","更细的权重网格没有带来稳定提升，所以保留步长 0.1 的权重。","测试集（11–12 月）不参与任何选择。"]],
+ export:["重新训练并导出","scripts/export_submission.py → submission/models/*.npz",
+  ["用全部 366 天，按选好的配置重新训练三个成员，然后按权重合成一个线性模型。","保存成 npz 文件：81 个系数、截距、标准化参数和配置。","推理时第一次调用才读取模型文件；import 时不训练，也不读数据。","提交包只依赖 numpy 和 scipy（课程白名单内）。"]]
+};
+const svgNS="http://www.w3.org/2000/svg";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function nodeSVG(n){
+  const b=B[bat];let lines=n.l.slice(),extra="";
+  if(n.dyn)lines=[b.opt,b.optSub,"max −Σ ĉ·p","±2.5 MWh, 0–5 MWh",b.eta,"terminal value 0"];
+  if(n.dyn2)lines=lines.concat([b.file]);
+  if(n.chips){
+    const names=["7-day mean","Ridge","SPO+"],cw=72,g=7,x0=n.x+14;
+    extra=names.map((nm,i)=>{const x=x0+i*(cw+g);return `<rect x="${x}" y="${n.y+40}" width="${cw}" height="44" rx="6" fill="var(--chip)" stroke="var(--rule)"/><text x="${x+cw/2}" y="${n.y+58}" text-anchor="middle" class="s">${nm}</text><text x="${x+cw/2}" y="${n.y+77}" text-anchor="middle" class="m" style="font-weight:600">× ${b.w[i].toFixed(1)}</text>`}).join("")+
+      `<path d="M${n.x+125} ${n.y+86}V${n.y+96}" stroke="var(--mute)" fill="none"/>`;
+    lines=["weights sum to 1 → one model",n.l[0]];
+  }
+  if(n.timeline){
+    const rows=[["Fold 1",6,2,0],["Fold 2",8,2,0],["Test",10,0,2]],cw=12.5,x0=n.x+62;
+    extra=rows.map((r,i)=>{const y=n.y+42+i*30;let s=`<text x="${n.x+12}" y="${y+12}" class="s">${r[0]}</text>`;
+      for(let m=0;m<12;m++){const c=m<r[1]?"var(--mute)":m<r[1]+r[2]?"var(--pru)":m<r[1]+r[2]+r[3]?"var(--car)":"none";
+        s+=`<rect x="${x0+m*(cw+1)}" y="${y}" width="${cw}" height="16" rx="2" fill="${c}" ${c==="none"?'stroke="var(--rule)"':'opacity="'+(c==="var(--mute)"?.45:1)+'"'}/>`}
+      return s}).join("")+
+      `<text x="${x0}" y="${n.y+148}" class="s">J</text><text x="${x0+11*(cw+1)}" y="${n.y+148}" class="s">D</text>`+
+      `<rect x="${n.x+12}" y="${n.y+162}" width="10" height="10" fill="var(--mute)" opacity=".45"/><text x="${n.x+26}" y="${n.y+171}" class="s">train</text>`+
+      `<rect x="${n.x+76}" y="${n.y+162}" width="10" height="10" fill="var(--pru)"/><text x="${n.x+90}" y="${n.y+171}" class="s">validation</text>`+
+      `<rect x="${n.x+166}" y="${n.y+162}" width="10" height="10" fill="var(--car)"/><text x="${n.x+180}" y="${n.y+171}" class="s">test</text>`;
+  }
+  const ly=n.chips?n.y+108:n.y+44;
+  const txt=lines.map((s,i)=>`<text x="${n.x+n.w/2}" y="${ly+i*(n.chips?16:17)}" text-anchor="middle" class="${i===0&&n.dyn?'m':'s'}"${i===0&&n.dyn?' style="font-weight:600"':''}>${esc(s)}</text>`).join("");
+  return `<g class="node ${n.lane===2?'tr':''} ${sel===n.id?'on':''}" data-id="${n.id}" tabindex="0" role="button" aria-label="${esc(n.t)}"><rect class="box" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="8"/><text x="${n.x+n.w/2}" y="${n.y+24}" text-anchor="middle" class="t">${esc(n.t)}</text>${extra}${txt}</g>`;
+}
+const G=document.getElementById("nodes");
+function draw(){
+  G.innerHTML=N.map(nodeSVG).join("");
+  const d=D[sel];
+  document.getElementById("pt").textContent=d[0];
+  document.getElementById("pw").textContent=d[1];
+  const ul=document.createElement("ul");
+  d[2].forEach(s=>{const li=document.createElement("li");li.textContent=s;ul.appendChild(li)});
+  const pb=document.getElementById("pb");pb.replaceChildren(ul);
+  const b=B[bat],rows=[["Battery",b.eta],["Blend weights 7-day mean / Ridge / SPO+",b.w.map(v=>v.toFixed(1)).join(" / ")],["Scheduler",b.opt],["Terminal value","none"],["SPO+ κ (chosen)","0"],["Validation revenue, Jul–Oct","$"+b.val],["Test revenue, Nov–Dec","$"+b.test],["Model file",b.file]];
+  document.getElementById("kt").innerHTML=rows.map(r=>`<tr><th>${esc(r[0])}</th><td class="n">${esc(r[1])}</td></tr>`).join("");
+}
+G.addEventListener("click",e=>{const g=e.target.closest(".node");if(g){sel=g.dataset.id;draw()}});
+G.addEventListener("keydown",e=>{const g=e.target.closest(".node");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();sel=g.dataset.id;draw();const n=G.querySelector(`[data-id="${sel}"]`);if(n)n.focus()}});
+function seg(id,fn){const el=document.getElementById(id);el.addEventListener("click",e=>{const btn=e.target.closest("button");if(!btn)return;
+  el.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===btn)));fn(btn.dataset.v)})}
+seg("bat",v=>{bat=v;draw()});
+seg("mode",v=>{const l1=document.getElementById("lane1"),l2=document.getElementById("lane2"),lk=document.getElementById("links");
+  [l1,l2,lk].forEach(x=>x.classList.remove("dim"));
+  G.querySelectorAll(".node").forEach(x=>x.classList.remove("dim"));
+  if(v==="inf"){l2.classList.add("dim");lk.classList.add("dim");G.querySelectorAll(".node.tr").forEach(x=>x.classList.add("dim"))}
+  if(v==="train"){l1.classList.add("dim");G.querySelectorAll(".node:not(.tr)").forEach(x=>{if(!["price","opt"].includes(x.dataset.id))x.classList.add("dim")})}
+  G.dataset.mode=v});
+const _draw=draw;draw=function(){_draw();const m=G.dataset.mode;if(m&&m!=="both"){const b=document.querySelector(`#mode button[data-v="${m}"]`);if(b)b.click()}};
+if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){document.querySelectorAll(".tok").forEach(t=>t.remove())}
+draw();
+}
+</script>
+</body>
+</html>

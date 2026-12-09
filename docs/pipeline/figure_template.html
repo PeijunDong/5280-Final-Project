@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scheduler Pipeline Figure</title>
+<meta name="claude:search" content="A paper-style architecture figure of a predict-then-optimize battery scheduler, drawn as one large diagram with real data from one example day: input heatmaps and sparklines, a 24 by 81 feature matrix, three blended price models, an LP or MILP scheduler, the resulting charge and discharge schedule, the SPO+ training loop and the blend-weight simplex. Switch between the lossless and lossy battery.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* VOICE work: a methods figure for a paper, dense and exact
+   IDEA a journal architecture plate (SAM / OpenVLA / Nature style): pastel modules, dashed containers, tensor shapes in mono, black process blocks
+   PICTURE the whole pipeline as one figure, every module drawn with real data from 10 Sep 2024
+   COLOUR white plate, ink #191919, lavender / sky / butter / mint / peach module fills, blue and orange for data marks
+   TYPE Inter for labels, IBM Plex Mono for shapes and units
+   LAYOUT title and switch on top, the plate full width (scrolls sideways on phones), notes below in two columns */
+:root{color-scheme:light dark;--bg:light-dark(#f6f6f4,#121315);--ink:light-dark(#191919,#ececec);--mute:light-dark(#5d5d5d,#a3a3a3);--rule:light-dark(#dcdcdc,#30333a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1500px;margin:0 auto;padding:clamp(18px,3vw,36px) max(3vw,16px)}
+h1{font-weight:800;font-size:clamp(28px,3.6vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+.lede{margin:0 0 14px;color:var(--mute);max-width:68em}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:14px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:light-dark(#fff,#1b1d21)}
+.seg button{font:inherit;font-size:15px;min-height:44px;padding:0 18px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+.seg button:focus-visible{outline:3px solid #257de0;outline-offset:2px}
+.lab{font-size:14px;color:var(--mute)}
+.plate{background:#fff;border-radius:12px;box-shadow:0 1px 0 var(--rule),0 0 0 1px var(--rule);overflow-x:auto}
+svg#fig{display:block;width:100%;min-width:1150px;height:auto}
+svg#fig text{font-family:Inter,Helvetica,Arial,sans-serif;fill:#191919}
+svg#fig .mono{font-family:"IBM Plex Mono",Menlo,monospace}
+.cap{font-size:15px;color:var(--mute);margin:14px 0 0;max-width:78em}
+.cap b{color:var(--ink)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px 32px;margin-top:22px}
+.notes h2{font-size:17px;margin:0 0 4px}
+.notes p{margin:0;font-size:15px;color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Predict-then-optimize battery scheduler</h1>
+<p class="lede">The whole pipeline as one figure. Every small chart is real data from one validation day, 10 Sep 2024: the forecasts are out of sample (Sep–Oct fold), and the schedule is what the submitted method plans for that day.</p>
+<div class="bar">
+  <span class="lab">Battery</span>
+  <div class="seg" id="bat"><button data-v="lossless" aria-pressed="true">Lossless η = 1</button><button data-v="lossy" aria-pressed="false">Lossy η = 0.95</button></div>
+</div>
+<div class="plate"><svg id="fig" viewBox="0 0 1600 1170" role="img" aria-label="Pipeline figure. a, daily inference: nine inputs, a 24 by 81 feature matrix, a blended linear price model, an LP or MILP scheduler, repair and the 24-hour schedule scored by the evaluator, with stored energy carried to the next day. b, offline training: expanding-window folds and the SPO+ loop that calls the same optimizer. c, blend-weight selection on a simplex and export of the model file."></svg></div>
+<p class="cap"><b>Figure.</b> <b>a</b>, Daily inference, run once per trading day. ① the nine official inputs; ② features, one row per hour (81 columns in five groups), standardised with the training-set scaler; ③ three linear members blended into one linear model that predicts the 24 prices ĉ; ④ an LP (lossless) or a MILP with binaries only on hours with ĉ &lt; 0 (lossy) maximises −ĉᵀp under the battery limits; ⑤ repair clips the plan so it is always feasible; ⑥ the evaluator scores it with the true prices and carries the stored energy to the next day. <b>b</b>, Offline training on expanding-window folds; SPO+ calls the same optimizer as ④ inside its loss. <b>c</b>, Blend weights chosen on the validation folds over a 0.1-step simplex, then all members are refit on the 366 days of 2024 and exported as one linear model.</p>
+<div class="notes">
+  <div><h2>How to read the example day</h2><p>On 10 Sep 2024 the forecast puts the evening peak far too high (about 160 against a true 70 $/MWh), but it gets the cheap and expensive hours in the right order. The lossless plan therefore earns the same as a plan made from the true prices.</p></div>
+  <div><h2>Lossless vs lossy</h2><p>Only three things change with the battery: the blend weights, the solver (LP or MILP) and the efficiency in the energy balance. The features, members and training loop are the same.</p></div>
+  <div><h2>Where the numbers come from</h2><p>Forecasts: results/method2/run2_blend_grid/member_predictions.npz. Simplex: results/method2/run1_full/exp1_simplex_all_points.csv. Revenue checked against analysis/results/daily_records.csv. Built by docs/pipeline/build_figure_data.py.</p></div>
+</div>
+</div>
+<script>const D=/*DATA*//*END*/;</script>
+<script>
+{
+const svg=document.getElementById("fig");
+const INK="#191919",MUTE="#666",GRID="#e3e3e3";
+const FILL={lav:"#e9e6fb",sky:"#dcebfb",but:"#fbf2cf",mint:"#dcf2e3",peach:"#fde4d3",gray:"#f1f1f1"};
+const EDGE={lav:"#8f84d8",sky:"#6ea6e6",but:"#d9b84a",mint:"#5dbb85",peach:"#ee9a66",gray:"#b7b7b7"};
+const BLUE="#257de0",ORANGE="#f47230",AQUA="#00b894";
+let kind="lossless";
+const r1=v=>Math.round(v*10)/10;
+const T=(x,y,s,o={})=>`<text x="${r1(x)}" y="${r1(y)}" font-size="${o.fs||13}" ${o.a?`text-anchor="${o.a}"`:""} ${o.w?`font-weight="${o.w}"`:""} ${o.c?`style="fill:${o.c}"`:""} ${o.mono?'class="mono"':""} ${o.rot?`transform="rotate(${o.rot} ${r1(x)} ${r1(y)})"`:""}>${s}</text>`;
+const R=(x,y,w,h,f,s,o={})=>`<rect x="${r1(x)}" y="${r1(y)}" width="${r1(w)}" height="${r1(h)}" rx="${o.rx??8}" fill="${f}" stroke="${s}" stroke-width="${o.sw??1.2}" ${o.dash?`stroke-dasharray="${o.dash}"`:""}/>`;
+const L=(pts,c=INK,o={})=>`<path d="M${pts.map(p=>p.map(r1).join(" ")).join("L")}" fill="none" stroke="${c}" stroke-width="${o.sw??1.6}" ${o.dash?`stroke-dasharray="${o.dash}"`:""} ${o.arrow?`marker-end="url(#${o.arrow})"`:""} stroke-linejoin="round"/>`;
+const num=(x,y,n)=>`<circle cx="${x}" cy="${y}" r="11" fill="#fff" stroke="${INK}" stroke-width="1.3"/>`+T(x,y+4.5,n,{fs:13,a:"middle",w:700});
+function hex(h){return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16))}
+function mix(a,b,t){const A=hex(a),B=hex(b);return "rgb("+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(",")+")"}
+function seq(t){t=Math.max(0,Math.min(1,t));return t<.5?mix("#eef5fd","#6aabf1",t*2):mix("#6aabf1","#0f4a96",(t-.5)*2)}
+function gray(t){t=Math.max(0,Math.min(1,t));return mix("#f4f4f4","#6b6b6b",t)}
+function div(v){const t=Math.max(-1,Math.min(1,v/3));return t<0?mix("#f3f3f3",BLUE,-t):mix("#f3f3f3",ORANGE,t)}
+function heat(x,y,cw,ch,M,col){let s="";for(let i=0;i<M.length;i++)for(let j=0;j<M[i].length;j++)s+=`<rect x="${r1(x+j*cw)}" y="${r1(y+i*ch)}" width="${r1(cw+.3)}" height="${r1(ch+.3)}" fill="${col(M[i][j])}"/>`;return s}
+function spark(x,y,w,h,a,lo,hi,c,o={}){const n=a.length;return L(a.map((v,i)=>[x+i*w/(n-1),y+h-(v-lo)/(hi-lo)*h]),c,o)}
+function arrowR(x1,y,x2,c=INK){return L([[x1,y],[x2-1,y]],c,{arrow:c===INK?"ah":"ahm",sw:1.6})}
+const mn=a=>Math.min(...a),mx=a=>Math.max(...a);
+
+function draw(){
+  const B=D.bat[kind];let s=`<defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${INK}"/></marker>
+  <marker id="ahm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${AQUA}"/></marker>
+  <marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${ORANGE}"/></marker>
+  <marker id="big" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0 0L10 5L0 10z" fill="${INK}"/></marker></defs>`;
+
+  // ================================================================ panel a
+  s+=T(14,36,"a",{fs:26,w:800})+T(44,35,"Daily inference: one call of schedule_"+kind+"(…), once per trading day",{fs:18,w:700});
+  s+=R(40,52,1545,508,"none","#9a9a9a",{dash:"6 5",rx:6,sw:1.3});
+
+  // ① inputs
+  s+=num(70,84,"1")+T(88,89,"Inputs (PDF §3)",{fs:15,w:700});
+  s+=R(64,106,64,60,"#fff",INK,{rx:6})+`<rect x="64" y="106" width="64" height="16" rx="6" fill="${ORANGE}"/><rect x="64" y="114" width="64" height="8" fill="${ORANGE}"/>`;
+  s+=T(96,118,"SEP",{fs:11,a:"middle",w:700,c:"#fff"})+T(96,148,String(D.day),{fs:22,a:"middle",w:800})+T(96,161,"Tue",{fs:10,a:"middle",c:MUTE});
+  s+=T(140,125,"month, day, weekday",{fs:13})+T(140,143,"(3,) ints · weekday 3 = Tue",{fs:11.5,mono:1,c:MUTE})+T(140,160,"(1 = Sunday … 7 = Saturday)",{fs:11.5,c:MUTE});
+  // battery s0
+  const frac=B.s0/5;
+  s+=R(64,184,58,30,"#fff",INK,{rx:4})+`<rect x="122" y="193" width="5" height="12" rx="1.5" fill="${INK}"/>`+(frac>0?`<rect x="67" y="187" width="${r1(52*frac)}" height="24" rx="2" fill="${AQUA}"/>`:"");
+  s+=T(140,197,"initial_energy  s₀ = "+B.s0.toFixed(1)+" MWh",{fs:13})+T(140,214,"days_remaining (not used)",{fs:11.5,c:MUTE});
+  // net load forecast sparkline
+  const f=D.f,flo=mn(f)*.95,fhi=mx(f)*1.03;
+  s+=R(64,234,210,62,"#fff",GRID,{rx:4})+spark(70,240,198,50,f,flo,fhi,INK,{sw:1.8});
+  s+=T(64,312,"net_load_forecast f",{fs:13,w:600})+T(196,312,"(24,) MW",{fs:11.5,mono:1,c:MUTE});
+  // stacked 24x7 cards
+  const cards=[["F","forecasts",D.F,gray],["L","realised load",D.L,gray],["Λ","prices",D.P,seq]];
+  cards.forEach(([nm,lab,M,col],k)=>{
+    const x=64+(2-k)*12,y=336+(2-k)*-10+20;const all=M.flat(),lo=mn(all),hi=mx(all);
+    s+=R(x-3,y-3,82,112,"#fff",INK,{rx:3,sw:1})+heat(x,y,76/7,106/24,M,v=>col((v-lo)/(hi-lo)));
+    s+=`<rect x="${x+56}" y="${y-15}" width="22" height="13" rx="3" fill="#fff" stroke="${INK}" stroke-width="1"/>`+T(x+67,y-5,nm,{fs:10.5,a:"middle",w:700});
+  });
+  s+=T(178,352,"past 7 days, newest first",{fs:13,w:600})+T(178,371,"F  net-load forecasts",{fs:12.5})+T(178,387,"L  realised net load",{fs:12.5})+T(178,403,"Λ  day-ahead prices",{fs:12.5});
+  s+=T(178,423,"each (24, 7)",{fs:11.5,mono:1,c:MUTE})+T(178,439,"MW, MW, $/MWh",{fs:11.5,mono:1,c:MUTE});
+  s+=T(64,500,"rows: hours 1–24",{fs:11,c:MUTE})+T(64,514,"columns: 1 … 7 days ago",{fs:11,c:MUTE});
+  s+=arrowR(290,300,326);
+
+  // ② features
+  s+=num(346,84,"2")+T(364,89,"Feature builder",{fs:15,w:700})+T(364,106,"X ∈ ℝ²⁴ˣ⁸¹",{fs:12,mono:1,c:MUTE});
+  const G=[["Calendar",36,"lav"],["Load",13,"sky"],["Price",20,"but"],["Load hist.",8,"mint"],["Implied",4,"peach"]];
+  const hx=342,hy=134,cw=232/81,ch=250/24;let c0=0;
+  G.forEach(([nm,n,k])=>{s+=`<rect x="${r1(hx+c0*cw)}" y="${hy-10}" width="${r1(n*cw-1)}" height="7" fill="${EDGE[k]}"/>`;c0+=n});
+  s+=heat(hx,hy,cw,ch,D.X,div)+R(hx,hy,232,250,"none","#999",{rx:0,sw:.8});
+  s+=T(hx-6,hy+125,"hour",{fs:11,c:MUTE,a:"middle",rot:-90});
+  // group legend
+  const GD=[["Calendar 36","month, day-of-year sin/cos;","weekday, weekend, hour one-hot"],["Load 13","f, f − f̄, ramp, rank;","daily peak, valley, spread"],["Price 20","Λ lags, hourly mean / std;","level ℓ, trend, share λ < 0"],["Load history 8","realised load, forecast errors"],["Implied 4","λ̂ = a + b·f on the past week"]];
+  let ly=402;GD.forEach((g,k)=>{s+=`<rect x="342" y="${ly-9}" width="10" height="10" rx="2" fill="${EDGE[G[k][2]]}"/>`+T(358,ly,g[0],{fs:12,w:700})+(g[1]?T(452,ly,g[1],{fs:11.5,c:MUTE}):"");if(g[2]){ly+=14;s+=T(452,ly,g[2],{fs:11.5,c:MUTE})}ly+=18});
+  s+=T(342,ly+8,"X̃ = (X − x̄) / σ  (training-set scaler)",{fs:12,mono:1});
+  s+=arrowR(590,300,624);
+
+  // ③ price model
+  s+=R(630,70,300,474,"none","#9a9a9a",{dash:"4 4",rx:12});
+  s+=num(652,92,"3")+T(670,97,"Price model: one linear model",{fs:15,w:700});
+  const mem=[["7-day mean","exact linear, no fitting","but","mean7"],["Ridge","MSE, α = 1000","sky","ridge"],["SPO+","decision-focused","lav","spo"]];
+  const all=[...D.lam,...B.c,...Object.values(B.members).flat()],plo=Math.min(0,mn(all)),phi=mx(all)*1.05;
+  mem.forEach(([nm,sub,k,key],j)=>{const y=118+j*84;
+    s+=R(646,y,170,70,FILL[k],EDGE[k],{rx:10})+T(658,y+20,nm,{fs:13.5,w:700})+T(658,y+35,sub,{fs:11,c:MUTE});
+    s+=spark(742,y+38,66,26,B.members[key],plo,phi,INK,{sw:1.3});
+    s+=L([[816,y+35],[848,y+35]],INK,{sw:1.3})+`<rect x="848" y="${y+24}" width="40" height="22" rx="11" fill="#fff" stroke="${INK}"/>`+T(868,y+39,"×"+B.w[j].toFixed(1),{fs:12,a:"middle",w:700});
+    s+=L([[888,y+35],[904,y+35],[904,229]],INK,{sw:1.3});
+  });
+  s+=L([[904,229],[904,350]],INK,{arrow:"ah",sw:1.3})+`<circle cx="904" cy="362" r="11" fill="#fff" stroke="${INK}" stroke-width="1.4"/>`+T(904,367,"+",{fs:17,a:"middle",w:700});
+  s+=R(646,346,236,34,"#fff",INK,{rx:8})+T(764,368,"ĉ = ℓ·1 + X̃w + b",{fs:14,a:"middle",w:600});
+  s+=L([[893,362],[884,362]],INK,{sw:1.3});
+  s+=T(646,398,"ℓ = mean(Λ) = "+D.level.toFixed(1)+" $/MWh · fallback ĉ = yesterday's Λ",{fs:11,c:MUTE});
+  // forecast vs truth chart
+  const cx0=660,cy0=414,cwid=250,chei=96;
+  s+=R(646,408,272,128,"#fff",GRID,{rx:6});
+  [0,50,100,150].filter(v=>v<=phi).forEach(v=>{const y=cy0+chei-(v-plo)/(phi-plo)*chei;s+=L([[cx0,y],[cx0+cwid,y]],GRID,{sw:.8})+T(cx0-3,y+3.5,v,{fs:9,a:"end",c:MUTE})});
+  s+=spark(cx0+4,cy0,cwid-4,chei,D.lam,plo,phi,"#8a8a8a",{sw:1.6,dash:"4 3"})+spark(cx0+4,cy0,cwid-4,chei,B.c,plo,phi,BLUE,{sw:2.2});
+  s+=T(cx0+8,cy0+12,"ĉ forecast (24,) $/MWh",{fs:11,c:BLUE,w:600})+T(cx0+8,cy0+26,"true λ, unseen by the scheduler",{fs:11,c:"#777"});
+  s+=arrowR(930,300,962);
+
+  // ④ scheduler
+  s+=R(968,70,262,474,FILL.gray,EDGE.gray,{rx:12});
+  s+=num(990,92,"4")+T(1008,97,"Scheduler (SciPy HiGHS)",{fs:15,w:700});
+  s+=`<rect x="984" y="112" width="230" height="30" rx="15" fill="${INK}"/>`+T(1099,132,kind==="lossless"?"LP · linprog":"MILP · milp, binaries where ĉₜ < 0",{fs:12.5,a:"middle",w:700,c:"#fff"});
+  // grid <-> battery drawing
+  s+=R(984,160,76,74,"#fff",INK,{rx:6})+L([[996,222],[1006,176],[1016,222]],INK,{sw:1.4})+L([[999,207],[1013,207]],INK,{sw:1.2})+L([[1001,194],[1011,194]],INK,{sw:1.2})+L([[1016,200],[1048,200]],INK,{sw:1})+T(1022,174,"grid",{fs:11,c:MUTE});
+  s+=R(1140,166,58,62,"#fff",INK,{rx:6})+`<rect x="1159" y="160" width="20" height="7" rx="2" fill="${INK}"/>`+T(1169,232+14,"5 MWh",{fs:11,a:"middle",c:MUTE});
+  for(let k=0;k<4;k++)s+=`<rect x="1146" y="${214-k*12}" width="46" height="9" rx="2" fill="${AQUA}" opacity="${.35+k*.15}"/>`;
+  const eta=kind==="lossless"?"1":"0.95";
+  s+=L([[1062,182],[1136,182]],AQUA,{arrow:"ahm",sw:2})+T(1099,176,"charge cₜ ×"+eta,{fs:11.5,a:"middle",w:600});
+  s+=L([[1136,214],[1064,214]],ORANGE,{arrow:"aho",sw:2})+T(1099,232,"discharge dₜ ÷"+eta,{fs:11.5,a:"middle",w:600});
+  const cons=["maximise  −ĉᵀp  over p ∈ ℝ²⁴",
+    "−2.5 ≤ pₜ ≤ 2.5        MWh",
+    "0 ≤ sₜ ≤ 5,  s₁ = s₀   MWh",
+    kind==="lossless"?"sₜ₊₁ = sₜ + pₜ":"pₜ = cₜ − dₜ,  cₜ, dₜ ≥ 0",
+    kind==="lossless"?"":"sₜ₊₁ = sₜ + 0.95cₜ − dₜ/0.95",
+    kind==="lossless"?"":"zₜ∈{0,1} only where ĉₜ < 0",
+    "terminal value 0 (today only)"].filter(Boolean);
+  cons.forEach((c,k)=>s+=T(986,280+k*19,c,{fs:12,mono:1}));
+  s+=T(986,280+cons.length*19+6,"fallback: LP relaxation → p = 0",{fs:11,c:MUTE});
+  // ⑤ repair
+  s+=num(990,438,"5")+R(1008,424,206,58,FILL.mint,EDGE.mint,{rx:10})+T(1020,445,"Repair",{fs:13.5,w:700})+T(1020,462,"clip each pₜ in time order",{fs:11.5})+T(1020,476,"→ always feasible (margin 1e−9)",{fs:11.5,c:MUTE});
+  s+=T(986,516,"output plan  p ∈ ℝ²⁴",{fs:12,mono:1});
+  s+=arrowR(1230,300,1262);
+
+  // ⑥ output + evaluator
+  s+=num(1290,84,"6")+T(1308,89,"battery_schedule",{fs:15,w:700})+T(1440,89,"(24, 1) MWh",{fs:12,mono:1,c:MUTE});
+  const bx=1290,by=104,bw=276,bh=120,z=by+bh/2,bwid=bw/24;
+  s+=R(bx-8,by-6,bw+16,bh+12,"#fff",GRID,{rx:6})+L([[bx,z],[bx+bw,z]],"#aaa",{sw:1});
+  B.p.forEach((v,i)=>{const h=Math.abs(v)/2.5*(bh/2-4);s+=`<rect x="${r1(bx+i*bwid+1)}" y="${r1(v>0?z-h:z)}" width="${r1(bwid-2)}" height="${r1(Math.max(h,.6))}" rx="1.5" fill="${v>0?AQUA:ORANGE}"/>`});
+  s+=T(bx,by+12,"+2.5 charge",{fs:10,c:AQUA,w:600})+T(bx,by+bh-3,"−2.5 discharge",{fs:10,c:ORANGE,w:600});
+  // soc
+  const sy=252,sh=72;
+  s+=R(bx-8,sy-8,bw+16,sh+28,"#fff",GRID,{rx:6})+spark(bx,sy,bw,sh,B.soc,0,5,INK,{sw:1.8});
+  s+=T(bx,sy+sh+14,"stored energy s, 0–5 MWh (25 points)",{fs:11,c:MUTE});
+  for(const h of [1,6,12,18,24])s+=T(bx+(h-.5)*bwid,by+bh+18,h,{fs:9.5,a:"middle",c:MUTE});
+  // evaluator
+  s+=R(1282,360,292,124,"#fff",INK,{rx:10,dash:"5 4",sw:1.4})+T(1296,382,"Evaluator (course, PDF §5)",{fs:13.5,w:700});
+  s+=T(1296,402,"checks |pₜ| ≤ 2.5 and 0 ≤ sₜ ≤ 5",{fs:12});
+  s+=T(1296,424,"r = −λᵀp = $"+B.rev.toFixed(2),{fs:15,w:800,mono:1});
+  const pct=100*B.rev/B.rev_perfect;
+  s+=T(1296,444,"plan from true prices: $"+B.rev_perfect.toFixed(2),{fs:12,c:MUTE});
+  s+=T(1296,462,"this day: "+pct.toFixed(1)+"% of it",{fs:12,w:600});
+  s+=T(1296,478,"s₂₅ = "+B.soc[24].toFixed(2)+" MWh carried over",{fs:11.5,c:MUTE});
+  s+=L([[1428,348],[1428,360]],INK,{sw:1.4});
+  // big loop arrow back to inputs
+  s+=`<path d="M1430 486 C1430 548 1300 548 1200 548 L230 548 C150 548 120 540 112 528" fill="none" stroke="${INK}" stroke-width="7" marker-end="url(#big)"/>`;
+  s+=`<rect x="610" y="536" width="420" height="24" fill="#fff"/>`+T(820,553,"next trading day:  s₀ ← s₂₅,  history shifts by one day",{fs:14,a:"middle",w:700});
+
+  // ================================================================ panel b
+  s+=T(14,606,"b",{fs:26,w:800})+T(44,605,"Offline training (training_code/, per fold, then once on all 366 days)",{fs:18,w:700});
+  s+=R(40,622,1040,536,"none","#9a9a9a",{dash:"6 5",rx:6,sw:1.3});
+  // folds
+  s+=T(60,654,"Expanding-window folds",{fs:14,w:700});
+  const rows=[["Fold 1",6,2,0],["Fold 2",8,2,0],["Test",10,0,2],["Refit",12,0,0]];
+  rows.forEach(([nm,tr,va,te],k)=>{const y=670+k*26;s+=T(60,y+14,nm,{fs:12});
+    for(let m=0;m<12;m++){const c=m<tr?"#c4c4c4":m<tr+va?BLUE:m<tr+va+te?INK:"#fff";s+=`<rect x="${120+m*21}" y="${y}" width="19" height="18" rx="3" fill="${c}" ${c==="#fff"?'stroke="#d6d6d6"':""}/>`}});
+  "JFMAMJJASOND".split("").forEach((ch,m)=>s+=T(129.5+m*21,788,ch,{fs:10,a:"middle",c:MUTE}));
+  [["train","#c4c4c4"],["validation (selection)",BLUE],["test (reported once)",INK]].forEach(([nm,c],k)=>{s+=`<rect x="${60+[0,62,222][k]}" y="800" width="11" height="11" rx="2" fill="${c}"/>`+T(76+[0,62,222][k],810,nm,{fs:11,c:MUTE})});
+  // training tensors
+  s+=T(60,848,"Training tensors (per day i)",{fs:14,w:700});
+  [["X̃ᵢ","(24, 81)","standardised features",FILL.lav,EDGE.lav],["yᵢ = λᵢ − ℓᵢ","(24,)","target for Ridge",FILL.sky,EDGE.sky],["λᵢ","(24,)","true prices",FILL.but,EDGE.but],["p*(λᵢ; s₀)","(3, 24)","oracle plans, s₀ ∈ {0, 2.5, 5}",FILL.mint,EDGE.mint]].forEach(([a,b,c,fl,ed],k)=>{
+    const y=864+k*58;for(let q=2;q>=0;q--)s+=R(60+q*5,y-q*5,62,44,fl,ed,{rx:5,sw:1});
+    s+=T(91,y+27,a,{fs:12,a:"middle",w:700})+T(150,y+16,b,{fs:12,mono:1})+T(150,y+33,c,{fs:12,c:MUTE});});
+  s+=T(60,1112,"hold-out: last 15 % of the training days, by date",{fs:12,c:MUTE});
+  s+=T(60,1130,"scaler x̄, σ fitted on training days only",{fs:12,c:MUTE});
+  // members strip
+  s+=T(420,654,"Three members on the same 81 features",{fs:14,w:700});
+  [["(i) 7-day mean","no fitting: an exact","linear map of Λ lags","but"],["(ii) Ridge","min Σ‖X̃w + b − y‖²","+ α‖w‖², α = 1000","sky"],["(iii) SPO+","init from Ridge, then","trained on the loop below","lav"]].forEach(([a,b,c,k],j)=>{const x=420+j*215;s+=R(x,666,200,66,FILL[k],EDGE[k],{rx:10})+T(x+12,688,a,{fs:13,w:700})+T(x+12,706,b,{fs:11.5})+T(x+12,722,c,{fs:11.5,c:MUTE})});
+  // SPO+ chain (Nature-style black blocks)
+  s+=T(420,770,"SPO+ training loop (Adam, 16 days per batch)",{fs:14,w:700});
+  const BL=[["Linear model","θ = (w, b)"],["Predict","ĉᵢ (24,)"],["Oracle","LP / MILP"],["SPO+ loss","per day"]];
+  const bxs=[420,585,750,915],bw2=145,byy=790;
+  BL.forEach(([a,b],j)=>{s+=`<rect x="${bxs[j]}" y="${byy}" width="${bw2}" height="58" rx="12" fill="${INK}"/>`+T(bxs[j]+bw2/2,byy+26,a,{fs:15,a:"middle",w:800,c:"#fff"})+T(bxs[j]+bw2/2,byy+45,b,{fs:12,a:"middle",c:"#ddd"})});
+  [["X̃ᵢ"],["2ĉᵢ − λᵢ"],["p̃ᵢ"]].forEach(([lab],j)=>{const x1=bxs[j]+bw2,x2=bxs[j+1];s+=L([[x1+2,byy+29],[x2-3,byy+29]],INK,{arrow:"ah",sw:2.6})+T((x1+x2)/2,byy-6,lab,{fs:12,a:"middle",w:600})});
+  s+=`<path d="M987 852 C987 900 940 904 870 904 L560 904 C505 904 492 896 492 856" fill="none" stroke="${INK}" stroke-width="5" marker-end="url(#big)"/>`;
+  s+=`<rect x="600" y="893" width="230" height="22" fill="#fff"/>`+T(715,909,"update θ with 2(p* − p̃)",{fs:13,a:"middle",w:700});
+  const det=[["init θ₀ = Ridge","anchor (κ/2)‖θ − θ₀‖²","κ ∈ {0, .01, .1, 1} → 0"],["ĉᵢ = ℓᵢ·1 + X̃ᵢw + b","for s₀ ∈ {0, 2.5, 5}","same model form as ③"],["p̃ = argminₚ (2ĉ − λ)ᵀp","same solver as ④","p*(λᵢ) precomputed"],["−(2ĉ − λ)ᵀp̃ + 2ĉᵀp*","− λᵀp*  (≥ 0)","normalised by ℓ(θ₀)"]];
+  det.forEach((ls,j)=>{s+=`<path d="M${bxs[j]+40} 932 L${bxs[j]+105} 932 L${bxs[j]+120} 946 L${bxs[j]+25} 946 Z" fill="#e6e6e6"/>`+R(bxs[j],946,bw2,74,"#fff","#555",{rx:2,sw:1});ls.forEach((t,k)=>s+=T(bxs[j]+8,966+k*19,t,{fs:11.2,mono:k===0}))});
+  s+=T(420,1050,"Epochs (≤ 40, patience 8, lr 0.02) and κ are chosen by the realised regret on the hold-out days,",{fs:12.5});
+  s+=T(420,1068,"then the model is refit on all training days for that many epochs.",{fs:12.5});
+  s+=T(420,1092,"regretᵢ = revenue of p*(λᵢ) − revenue of the plan made from ĉᵢ   ($ per day; the loss is per day, not yearly profit)",{fs:12,c:MUTE});
+  s+=T(420,1116,"The oracle is the scheduler ④ itself: training sees exactly the decisions the submission will make.",{fs:12,c:MUTE});
+  // dashed oracle link up to scheduler
+  s+=L([[822,790],[822,760],[1100,760],[1100,546]],ORANGE,{dash:"6 4",sw:1.6,arrow:"aho"})+`<rect x="1000" y="750" width="88" height="18" fill="#fff"/>`+T(1044,763,"same solver",{fs:11.5,a:"middle",c:ORANGE,w:600});
+
+  // ================================================================ panel c
+  s+=T(1092,606,"c",{fs:26,w:800})+T(1120,605,"Blend selection and export",{fs:18,w:700});
+  s+=R(1100,622,485,536,"none","#9a9a9a",{dash:"6 5",rx:6,sw:1.3});
+  const Av=[1342,660],Bv=[1150,960],Cv=[1534,960];
+  const P=(a,r,sp)=>[a*Av[0]+r*Bv[0]+sp*Cv[0],a*Av[1]+r*Bv[1]+sp*Cv[1]];
+  s+=`<path d="M${Av}L${Bv}L${Cv}Z" fill="#fafafa" stroke="#bbb"/>`;
+  const gr=B.grid,vlo=mn(gr.map(g=>g[3])),vhi=mx(gr.map(g=>g[3]));
+  gr.forEach(([a,r,sp,v])=>{const [x,y]=P(a,r,sp);s+=`<circle cx="${r1(x)}" cy="${r1(y)}" r="8.5" fill="${seq((v-vlo)/(vhi-vlo))}" stroke="#fff" stroke-width="1.2"/>`});
+  const [ux,uy]=P(...B.w);s+=`<circle cx="${r1(ux)}" cy="${r1(uy)}" r="13" fill="none" stroke="${ORANGE}" stroke-width="3"/>`;
+  const right=ux>1342,lx=right?1432:1252,an=right?"start":"end";
+  s+=L([[ux+(right?13:-13),uy-4],[right?lx-4:lx+4,734]],ORANGE,{sw:1.3})+T(lx,722,"chosen",{fs:12,w:700,c:ORANGE,a:an})+T(lx,738,"a = ("+B.w.map(v=>v.toFixed(1)).join(", ")+")",{fs:12,mono:1,a:an})+T(lx,754,"$"+B.sel_rev.toLocaleString("en-US",{maximumFractionDigits:0}),{fs:12,w:700,a:an});
+  s+=T(Av[0],Av[1]-16,"7-day mean",{fs:12.5,a:"middle",w:700})+T(Bv[0]+4,Bv[1]+24,"Ridge",{fs:12.5,w:700})+T(Cv[0]-4,Cv[1]+24,"SPO+",{fs:12.5,a:"end",w:700});
+  s+=T(1120,1006,"66 weight vectors (step 0.1); colour = total revenue",{fs:12})+T(1120,1022,"on Fold 1 + Fold 2 validation (true prices)",{fs:12});
+  for(let k=0;k<=40;k++)s+=`<rect x="${1120+k*5}" y="1032" width="5.3" height="10" fill="${seq(k/40)}"/>`;
+  s+=T(1120,1056,"$"+Math.round(vlo).toLocaleString("en-US"),{fs:11,mono:1,c:MUTE})+T(1325,1056,"$"+Math.round(vhi).toLocaleString("en-US"),{fs:11,mono:1,c:MUTE,a:"end"});
+  // export file
+  s+=`<path d="M1350 1030 h58 l16 16 v84 h-74 z" fill="${FILL.mint}" stroke="${EDGE.mint}" stroke-width="1.3"/><path d="M1408 1030 v16 h16" fill="none" stroke="${EDGE.mint}" stroke-width="1.3"/>`+T(1387,1064,".npz",{fs:13,a:"middle",w:800});
+  s+=T(1434,1044,"models/"+kind+".npz",{fs:11.5,mono:1,w:500})+T(1434,1061,"coef (81), intercept",{fs:11,mono:1,c:MUTE})+T(1434,1076,"x_mean, x_scale (81)",{fs:11,mono:1,c:MUTE})+T(1434,1091,"layout hourly",{fs:11,mono:1,c:MUTE})+T(1434,1106,"target level",{fs:11,mono:1,c:MUTE});
+  s+=T(1350,1148,"refit on all 366 days, w = Σⱼ aⱼwⱼ",{fs:11.5,c:MUTE});
+  // export -> price model link along the top
+  s+=L([[1576,1030],[1576,566],[944,566],[944,526],[930,526]],"#00a888",{sw:1.6,arrow:"ahm",dash:"0"})+L([[1424,1120],[1576,1120],[1576,1030]],"#00a888",{sw:1.6});
+  s+=`<rect x="1166" y="557" width="150" height="18" fill="#fff"/>`+T(1241,570,"loaded on first call",{fs:11.5,a:"middle",c:"#00a888",w:600});
+  svg.innerHTML=s;
+}
+document.getElementById("bat").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  kind=b.dataset.v;document.querySelectorAll("#bat button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));draw()});
+draw();
+}
+</script>
+</body>
+</html>
