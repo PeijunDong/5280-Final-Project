@@ -1,0 +1,8 @@
+period,season,months,n_days,price_mean,price_volatility,price_spread,negative_price_hours_per_day,min_daily_spread,max_daily_spread
+jul_dec,Summer,Jul–Aug,62,42.600149,21.776646,93.522113,0.258065,28.38476,497.79274
+jul_dec,Fall,Sep–Nov,91,36.019382,18.991231,60.185513,1.351648,16.25231,579.56531
+jul_dec,Winter,Dec,31,40.004146,11.161091,32.079687,0.16129,13.21195,53.70487
+full_year_training_free,Spring,Mar–May,92,12.19887,27.518071,72.216611,8.967391,38.61582,110.57786
+full_year_training_free,Summer,Jun–Aug,92,36.290144,19.999496,80.07094,1.228261,28.38476,497.79274
+full_year_training_free,Fall,Sep–Nov,91,36.019382,18.991231,60.185513,1.351648,16.25231,579.56531
+full_year_training_free,Winter,Dec+Jan–Feb,91,46.387348,17.339356,49.390385,1.186813,13.21195,164.80797

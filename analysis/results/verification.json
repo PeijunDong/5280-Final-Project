@@ -1,0 +1,92 @@
+{
+  "lossless|baseline": {
+    "fold_separate_total": 55900.144978792465,
+    "earlier_reported_total": 55900.2,
+    "diff_vs_earlier": -0.05502120753226336,
+    "chained_total": 55518.374503868334,
+    "chained_minus_fold_separate": -381.7704749241311
+  },
+  "lossless|m1": {
+    "fold_separate_total": 57001.2209664211,
+    "earlier_reported_total": 57001.2,
+    "diff_vs_earlier": 0.020966421099728905,
+    "chained_total": 56620.61006649653,
+    "chained_minus_fold_separate": -380.6108999245698
+  },
+  "lossless|m2": {
+    "fold_separate_total": 57123.35540384293,
+    "earlier_reported_total": 57123.3,
+    "diff_vs_earlier": 0.055403842925443314,
+    "chained_total": 56742.74450391835,
+    "chained_minus_fold_separate": -380.6108999245771
+  },
+  "lossless|spo": {
+    "fold_separate_total": 56674.43257946413,
+    "earlier_reported_total": 56674.5,
+    "diff_vs_earlier": -0.06742053586640395,
+    "chained_total": 56293.82167953789,
+    "chained_minus_fold_separate": -380.6108999262433
+  },
+  "lossless|ridge": {
+    "fold_separate_total": 55395.58466735213,
+    "earlier_reported_total": 55395.600000000006,
+    "diff_vs_earlier": -0.01533264787576627,
+    "chained_total": 55014.973767427546,
+    "chained_minus_fold_separate": -380.6108999245844
+  },
+  "lossless|mean7": {
+    "fold_separate_total": 56739.82517914711,
+    "earlier_reported_total": 56739.899999999994,
+    "diff_vs_earlier": -0.07482085288211238,
+    "chained_total": 56359.214279222535,
+    "chained_minus_fold_separate": -380.6108999245771
+  },
+  "lossless|perfect_daily_vs_daily_true_price": 0.0,
+  "lossy|baseline": {
+    "fold_separate_total": 48995.79986531919,
+    "earlier_reported_total": 48995.8,
+    "diff_vs_earlier": -0.00013468081306200475,
+    "chained_total": 48619.77050354738,
+    "chained_minus_fold_separate": -376.02936177181255
+  },
+  "lossy|m1": {
+    "fold_separate_total": 49962.23225009868,
+    "earlier_reported_total": 49962.3,
+    "diff_vs_earlier": -0.0677499013254419,
+    "chained_total": 49586.32494885217,
+    "chained_minus_fold_separate": -375.9073012465087
+  },
+  "lossy|m2": {
+    "fold_separate_total": 50038.46050061518,
+    "earlier_reported_total": 50038.5,
+    "diff_vs_earlier": -0.03949938481673598,
+    "chained_total": 49662.553199368675,
+    "chained_minus_fold_separate": -375.9073012465087
+  },
+  "lossy|spo": {
+    "fold_separate_total": 49625.63913984904,
+    "earlier_reported_total": 49625.7,
+    "diff_vs_earlier": -0.06086015095934272,
+    "chained_total": 49247.34123860182,
+    "chained_minus_fold_separate": -378.2979012472206
+  },
+  "lossy|ridge": {
+    "fold_separate_total": 48674.81331115827,
+    "earlier_reported_total": 48674.8,
+    "diff_vs_earlier": 0.013311158269061707,
+    "chained_total": 48296.51540991105,
+    "chained_minus_fold_separate": -378.2979012472206
+  },
+  "lossy|mean7": {
+    "fold_separate_total": 49551.759994540604,
+    "earlier_reported_total": 49551.7,
+    "diff_vs_earlier": 0.05999454060656717,
+    "chained_total": 49161.19841999515,
+    "chained_minus_fold_separate": -390.5615745454561
+  },
+  "lossy|perfect_daily_vs_daily_true_price": 0.0,
+  "mean7_npz_vs_direct_max_abs": 5.684341886080802e-14,
+  "infeasible_day_records": 0,
+  "max_violation": 0.0,
+  "summary": "all checks passed"
+}

@@ -1,0 +1,15 @@
+battery,method,pearson_revenue_vs_volatility,spearman_revenue_vs_volatility,spearman_gap_to_perfect_vs_volatility
+lossless,baseline,0.988351,0.865456,0.137915
+lossless,m1,0.988973,0.876001,0.010543
+lossless,m2,0.98879,0.878592,0.079128
+lossless,spo,0.986554,0.881285,0.049889
+lossless,ridge,0.985471,0.876789,-0.050768
+lossless,mean7,0.988623,0.875522,0.135572
+lossless,perfect_daily,0.988455,0.880521,-0.140346
+lossy,baseline,0.990265,0.893279,0.116176
+lossy,m1,0.991126,0.91006,0.047418
+lossy,m2,0.991144,0.909971,0.05955
+lossy,spo,0.989029,0.916781,0.109466
+lossy,ridge,0.988266,0.916224,0.02747
+lossy,mean7,0.991267,0.908763,0.086816
+lossy,perfect_daily,0.991133,0.92343,-0.140346

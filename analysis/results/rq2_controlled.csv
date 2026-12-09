@@ -1,0 +1,3 @@
+battery,model,total,own_model_total,diff
+lossy,lossless-tuned blend on lossy battery,49664.864536,49662.553199,2.311337
+lossless,lossy-tuned blend on lossless battery,56664.313104,56742.744504,-78.4314

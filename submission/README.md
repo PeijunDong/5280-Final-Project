@@ -279,6 +279,15 @@ weights were therefore kept.
 All evaluated variants of Methods 1 and 2 (86 rows; validation and test $ and %, both batteries) are
 collected in `results/ALL_EXPERIMENTS.md` / `.csv` by `scripts/build_all_experiments_table.py`.
 
+## 6c. Performance analysis RQ1–RQ4 (`analysis/`)
+
+The analysis covers season, battery efficiency, cross-day planning and price volatility for the existing
+methods, with no retraining. It runs from the saved out-of-sample forecasts as one continuous Jul–Dec run per
+method and battery, plus a full-year run for the training-free rules. Outputs:
+`analysis/results/daily_records.csv` (the unified daily record), RQ tables (`rq*.csv`, `RESULTS.md`),
+6 figures (PNG 300 dpi + PDF) in `analysis/results/figures/`, and the technical notes in
+`analysis/ANALYSIS_NOTES.md`. Run with `.venv/bin/python analysis/run_analysis.py` (~15 s).
+
 ## 6. Reproduce
 
 ```bash

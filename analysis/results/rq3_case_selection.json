@@ -1,0 +1,13 @@
+{
+  "battery": "lossless",
+  "method": "m2",
+  "crossday_variant": "lookahead",
+  "n_candidate_windows": 60,
+  "window_start": "2024-09-10",
+  "three_day_diff": -6.440575000000024,
+  "candidate_diff_quartiles": [
+    -32.318768749999975,
+    -6.54200000000003,
+    7.471568750000035
+  ]
+}
