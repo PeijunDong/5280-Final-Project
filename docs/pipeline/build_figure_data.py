@@ -60,8 +60,9 @@ for kind in ("lossless", "lossy"):
     out["bat"][kind]["grid"] = pts
     out["bat"][kind]["sel_rev"] = best[3]
 js = json.dumps(out, separators=(",", ":"))
-tpl = (Path(__file__).parent / "figure_template.html").read_text()
 a, b = "/*DATA*/", "/*END*/"
-html = tpl[:tpl.index(a) + len(a)] + js + tpl[tpl.index(b):]
-(Path(__file__).parent / "figure.html").write_text(html)
+for src, dst in (("figure_template.html", "figure.html"), ("figure_template_zh.html", "figure_zh.html")):
+    tpl = (Path(__file__).parent / src).read_text()
+    html = tpl[:tpl.index(a) + len(a)] + js + tpl[tpl.index(b):]
+    (Path(__file__).parent / dst).write_text(html)
 print("ok", DATE, {kk: (v["rev"], v["rev_perfect"], v["s0"]) for kk, v in out["bat"].items()}, "bytes", len(html))
