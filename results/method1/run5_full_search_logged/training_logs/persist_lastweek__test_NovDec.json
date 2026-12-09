@@ -1,0 +1,34 @@
+{
+  "name": "persist_lastweek",
+  "kind": "persistence",
+  "layout": "hourly",
+  "groups": [
+    "calendar",
+    "load",
+    "price",
+    "load_hist",
+    "implied"
+  ],
+  "target_mode": "level",
+  "params": {},
+  "seed": 0,
+  "train_days": 305,
+  "train_first_day_index": 7,
+  "train_last_day_index": 311,
+  "rule": "last_week",
+  "fit_s": 0.0,
+  "note": "no trainable parameters",
+  "fold": "test_NovDec",
+  "role": "test",
+  "eval_days": 61,
+  "eval_metrics": {
+    "MAE": 8.348693790983607,
+    "MSE": 120.54647713815325,
+    "RMSE": 10.979365971592042,
+    "spearman": 0.8911903064861012,
+    "top4_overlap": 0.5163934426229508,
+    "bottom4_overlap": 0.7868852459016393,
+    "peak_hour_hit_pm1": 0.4918032786885246,
+    "valley_hour_hit_pm1": 0.8360655737704918
+  }
+}

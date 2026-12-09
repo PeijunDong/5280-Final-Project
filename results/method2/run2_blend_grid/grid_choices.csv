@@ -1,0 +1,25 @@
+grid,kind,rule,weights,val_JulAug_pct,val_SepOct_pct,test_NovDec_pct,selection,test,test_pct,sel_vs_m1,test_vs_m1,test_ci_per_day,test_rank,n_points
+G1_m7_ridge_spo_step0.05,lossless,point,mean7=0.60 ridge=0.05 spo=0.35,97.4095,97.3399,97.5262,43676.1,13443.3,97.5262,33.1306,85.0027,"[0.44, 2.18]",28,231
+G1_m7_ridge_spo_step0.05,lossless,smoothed,mean7=0.65 ridge=0.00 spo=0.35,97.3972,97.2684,97.5498,43658.4,13446.5,97.5498,15.4906,88.2614,"[0.67, 2.21]",23,231
+G1_m7_ridge_spo_step0.05,lossless,hindsight test max (not usable),mean7=0.80 ridge=0.10 spo=0.10,,,,43570.8,13479,97.7853,,120.719,,,231
+G1_m7_ridge_spo_step0.05,lossless,"spearman(selection, test) over grid",0.713,,,,,,,,,,,231
+G1_m7_ridge_spo_step0.05,lossy,point,mean7=0.50 ridge=0.40 spo=0.10,97.8917,97.1422,96.5797,38963.2,11075.3,96.5797,22.3111,53.9172,"[0.29, 1.59]",132,231
+G1_m7_ridge_spo_step0.05,lossy,smoothed,mean7=0.60 ridge=0.40 spo=0.00,97.9721,96.9549,96.5163,38946.7,11068,96.5163,5.80002,46.6466,"[0.24, 1.64]",157,231
+G1_m7_ridge_spo_step0.05,lossy,hindsight test max (not usable),mean7=0.50 ridge=0.05 spo=0.45,,,,38637.2,11166.2,97.372,,144.78,,,231
+G1_m7_ridge_spo_step0.05,lossy,"spearman(selection, test) over grid",0.553,,,,,,,,,,,231
+G2_m7_ridge_spo_step0.02,lossless,point,mean7=0.60 ridge=0.02 spo=0.38,97.4303,97.3399,97.5096,43681.1,13441,97.5096,38.2026,82.7164,"[0.41, 2.18]",162,1326
+G2_m7_ridge_spo_step0.02,lossless,smoothed,mean7=0.62 ridge=0.00 spo=0.38,97.3868,97.2951,97.51,43661.3,13441.1,97.51,18.4041,82.7734,"[0.47, 2.15]",160,1326
+G2_m7_ridge_spo_step0.02,lossless,hindsight test max (not usable),mean7=0.84 ridge=0.04 spo=0.12,,,,43452.6,13484.3,97.8235,,125.98,,,1326
+G2_m7_ridge_spo_step0.02,lossless,"spearman(selection, test) over grid",0.710,,,,,,,,,,,1326
+G2_m7_ridge_spo_step0.02,lossy,point,mean7=0.54 ridge=0.00 spo=0.46,98.0749,96.9839,97.2547,38974.3,11152.7,97.2547,33.4658,131.328,"[1.28, 2.89]",27,1326
+G2_m7_ridge_spo_step0.02,lossy,smoothed,mean7=0.56 ridge=0.44 spo=0.00,97.9095,97.0408,96.356,38948.6,11049.6,96.356,7.7805,28.2672,"[0.01, 1.33]",1117,1326
+G2_m7_ridge_spo_step0.02,lossy,hindsight test max (not usable),mean7=0.50 ridge=0.12 spo=0.38,,,,38629.5,11168,97.3885,,146.674,,,1326
+G2_m7_ridge_spo_step0.02,lossy,"spearman(selection, test) over grid",0.554,,,,,,,,,,,1326
+G3_m7_ridge_shape_spo_step0.05,lossless,point,mean7=0.15 ridge=0.05 shape=0.40 spo=0.40,97.5881,97.4971,96.9812,43751.8,13368.2,96.9812,108.844,9.88508,"[-0.88, 0.92]",631,1771
+G3_m7_ridge_shape_spo_step0.05,lossless,smoothed,mean7=0.10 ridge=0.00 shape=0.55 spo=0.35,97.6222,97.4149,96.9032,43743.2,13357.4,96.9032,100.278,-0.876175,"[-1.04, 0.69]",811,1771
+G3_m7_ridge_shape_spo_step0.05,lossless,hindsight test max (not usable),mean7=0.80 ridge=0.05 shape=0.05 spo=0.10,,,,43564.9,13479.7,97.7902,,121.389,,,1771
+G3_m7_ridge_shape_spo_step0.05,lossless,"spearman(selection, test) over grid",0.148,,,,,,,,,,,1771
+G3_m7_ridge_shape_spo_step0.05,lossy,point,mean7=0.15 ridge=0.05 shape=0.45 spo=0.35,98.0669,97.1778,96.699,39007.8,11089,96.699,66.9423,67.6025,"[-0.16, 2.31]",503,1771
+G3_m7_ridge_shape_spo_step0.05,lossy,smoothed,mean7=0.15 ridge=0.00 shape=0.50 spo=0.35,97.9743,97.1772,96.702,38987.5,11089.3,96.702,46.6611,67.9494,"[-0.16, 2.32]",492,1771
+G3_m7_ridge_shape_spo_step0.05,lossy,hindsight test max (not usable),mean7=0.50 ridge=0.00 shape=0.05 spo=0.45,,,,38964.6,11166.4,97.3745,,145.07,,,1771
+G3_m7_ridge_shape_spo_step0.05,lossy,"spearman(selection, test) over grid",0.253,,,,,,,,,,,1771

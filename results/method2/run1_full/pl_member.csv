@@ -1,0 +1,7 @@
+variant,kind,init,kappa,e0_mode,beta,mu,day_norm,best_epoch_val_JulAug,best_epoch_val_SepOct,best_epoch_test_NovDec,holdout_regret_val_JulAug,holdout_regret_val_SepOct,holdout_regret_test_NovDec,val_JulAug,val_JulAug_pct_truth,val_SepOct,val_SepOct_pct_truth,test_NovDec,test_NovDec_pct_truth,selection_total,test_total,selection_pct_truth,test_pct_truth,feasible_all,max_violation,sel_RMSE,sel_spearman,sel_top4,sel_bottom4
+fit|pl|mu0.3,lossless,ridge,,,,0.3,,2,0,0,13.1461,6.96826,11.7246,22453.7,92.3033,19766.3,96.2972,13185.7,95.6573,42219.9,13185.7,94.1311,95.6573,True,0,20.1735,0.948825,0.867663,0.808997
+fit|pl|mu1,lossless,ridge,,,,1,,1,0,0,13.7098,6.96826,11.7246,22453.5,92.3026,19766.3,96.2972,13185.7,95.6573,42219.8,13185.7,94.1307,95.6573,True,0,20.1834,0.948811,0.869679,0.80698
+fit|pl|mu3,lossless,ridge,,,,3,,1,0,12,13.6267,6.96826,11.2073,22647,93.0982,19766.3,96.2972,13302.3,96.5031,42413.3,13302.3,94.5622,96.5031,True,0,20.1822,0.950368,0.871695,0.811013
+fit|pl|mu0.3,lossy,ridge,,,,0.3,,2,0,19,11.8892,6.38235,10.7121,20260.6,93.0412,17498.2,96.3267,10948.7,95.4755,37758.8,10948.7,94.5354,95.4755,True,0,20.1735,0.948825,0.867663,0.808997
+fit|pl|mu1,lossy,ridge,,,,1,,1,0,0,12.3098,6.38235,11.1668,20241.2,92.9518,17498.2,96.3267,10978.4,95.7346,37739.3,10978.4,94.4867,95.7346,True,0,20.1834,0.948811,0.869679,0.80698
+fit|pl|mu3,lossy,ridge,,,,3,,1,0,0,12.3388,6.38235,11.1668,20337.2,93.3927,17498.2,96.3267,10978.4,95.7346,37835.3,10978.4,94.7271,95.7346,True,0,20.1822,0.950368,0.871695,0.811013

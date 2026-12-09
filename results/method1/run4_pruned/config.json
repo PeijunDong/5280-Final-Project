@@ -1,0 +1,170 @@
+{
+  "_comment": "Method 1 (Traditional PTO), pruned main configuration. The full search that produced the selection (16 base predictors, 4 ensembles, 7 ablations, daily layout, alpha grid) is archived in configs/archive/method1_full_search_run3.json with results in results/method1/run3. Folds are chronological (expanding window); selection uses only the 'selection' folds; the 'test' fold is reported, never used to choose.",
+  "seed": 0,
+  "folds": [
+    {
+      "name": "val_JulAug",
+      "role": "selection",
+      "train_end": [
+        7,
+        1
+      ],
+      "eval": [
+        [
+          7,
+          1
+        ],
+        [
+          8,
+          31
+        ]
+      ]
+    },
+    {
+      "name": "val_SepOct",
+      "role": "selection",
+      "train_end": [
+        9,
+        1
+      ],
+      "eval": [
+        [
+          9,
+          1
+        ],
+        [
+          10,
+          31
+        ]
+      ]
+    },
+    {
+      "name": "test_NovDec",
+      "role": "test",
+      "train_end": [
+        11,
+        1
+      ],
+      "eval": [
+        [
+          11,
+          1
+        ],
+        [
+          12,
+          31
+        ]
+      ]
+    }
+  ],
+  "_experiments": {
+    "E1_predictors": "same LP/MILP, different price predictors (one representative per family, hourly layout): forecast accuracy vs realized revenue, gap to oracle",
+    "E2_terminal_value": "selected predictor: daily-only vs fixed vs adaptive vs 48-h lookahead terminal value",
+    "E3_lossy_solver": "selected predictor, lossy battery: auto-binary MILP vs full MILP vs plain LP relaxation (exactness and runtime)"
+  },
+  "predictors": [
+    {
+      "name": "persist_yesterday",
+      "kind": "persistence",
+      "rule": "yesterday"
+    },
+    {
+      "name": "persist_mean7",
+      "kind": "persistence",
+      "rule": "mean7"
+    },
+    {
+      "name": "ridgeA_a1000",
+      "kind": "ridge",
+      "layout": "hourly",
+      "params": {
+        "alpha": 1000
+      }
+    },
+    {
+      "name": "hgbA_l15_raw",
+      "kind": "hgb",
+      "layout": "hourly",
+      "target_mode": "raw",
+      "params": {
+        "max_iter": 300,
+        "learning_rate": 0.05,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20
+      }
+    },
+    {
+      "name": "mlpA_64x32",
+      "kind": "mlp",
+      "layout": "hourly",
+      "params": {
+        "hidden_layer_sizes": [
+          64,
+          32
+        ],
+        "alpha": 0.01
+      }
+    },
+    {
+      "name": "ens_mean7+ridge1000",
+      "kind": "ensemble",
+      "params": {
+        "members": [
+          {
+            "name": "persist_mean7",
+            "kind": "persistence",
+            "rule": "mean7"
+          },
+          {
+            "name": "ridgeA_a1000",
+            "kind": "ridge",
+            "layout": "hourly",
+            "params": {
+              "alpha": 1000
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "ablations": [],
+  "terminal_value": {
+    "base": [
+      {
+        "mode": "none"
+      },
+      {
+        "mode": "lookahead"
+      }
+    ],
+    "grid_fixed": [
+      10,
+      20,
+      30,
+      40,
+      60,
+      80
+    ],
+    "grid_kappa": [
+      0.6,
+      0.8,
+      1.0,
+      1.2
+    ],
+    "references": [
+      "mean",
+      "morning"
+    ],
+    "top_k_predictors": 1,
+    "tie_tolerance": 0.001,
+    "_tie_rule": "for the selected predictor, choose the simplest terminal-value rule (none < lookahead < fixed < adaptive) whose selection revenue is within tie_tolerance (relative) of the best"
+  },
+  "solver_experiment": {
+    "kind": "lossy",
+    "modes": [
+      "auto",
+      "milp",
+      "lp"
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+kind,mode,fold,role,total_revenue,feasibility_rate,max_violation,run_s,mean_solve_ms,max_solve_ms,days_with_negative_forecast,oracle
+lossy,auto,val_JulAug,selection,21311.8,1,0,0.0210623,0.259476,0.410875,0,21777.2
+lossy,auto,val_SepOct,selection,17629,1,0,0.0236752,0.302139,0.763875,4,18289.6
+lossy,auto,test_NovDec,test,11021.4,1,0,0.0248114,0.325473,1.67771,10,11576.9
+lossy,milp,val_JulAug,selection,21311.8,1,0,0.0709375,1.0595,1.26842,0,21777.2
+lossy,milp,val_SepOct,selection,17629,1,0,0.0730846,1.10903,1.53883,4,18289.6
+lossy,milp,test_NovDec,test,11021.4,1,0,0.0728284,1.10558,1.52225,10,11576.9
+lossy,lp,val_JulAug,selection,21311.8,1,0,0.0212393,0.260587,0.309041,0,21777.2
+lossy,lp,val_SepOct,selection,17628.9,1,0,0.0208155,0.259951,0.290292,4,18289.6
+lossy,lp,test_NovDec,test,11011.6,1,0,0.0213638,0.265677,0.315625,10,11576.9

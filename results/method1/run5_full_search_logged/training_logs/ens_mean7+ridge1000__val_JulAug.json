@@ -1,0 +1,84 @@
+{
+  "name": "ens_mean7+ridge1000",
+  "kind": "ensemble",
+  "layout": "hourly",
+  "groups": [
+    "calendar",
+    "load",
+    "price",
+    "load_hist",
+    "implied"
+  ],
+  "target_mode": "level",
+  "params": null,
+  "seed": 0,
+  "train_days": 182,
+  "train_first_day_index": 7,
+  "train_last_day_index": 188,
+  "members": [
+    {
+      "name": "persist_mean7",
+      "kind": "persistence",
+      "layout": "hourly",
+      "groups": [
+        "calendar",
+        "load",
+        "price",
+        "load_hist",
+        "implied"
+      ],
+      "target_mode": "level",
+      "params": {},
+      "seed": 0,
+      "train_days": 182,
+      "train_first_day_index": 7,
+      "train_last_day_index": 188,
+      "rule": "mean7",
+      "fit_s": 0.0,
+      "note": "no trainable parameters"
+    },
+    {
+      "name": "ridgeA_a1000",
+      "kind": "ridge",
+      "layout": "hourly",
+      "groups": [
+        "calendar",
+        "load",
+        "price",
+        "load_hist",
+        "implied"
+      ],
+      "target_mode": "level",
+      "params": {
+        "alpha": 1000
+      },
+      "seed": 0,
+      "train_days": 182,
+      "train_first_day_index": 7,
+      "train_last_day_index": 188,
+      "n_samples": 4368,
+      "n_features": 81,
+      "n_outputs": 1,
+      "train_rmse_target": 11.152509773190772,
+      "fit_s": 0.04587358300000233
+    }
+  ],
+  "weights": [
+    0.5,
+    0.5
+  ],
+  "fit_s": 0.04592224999998962,
+  "fold": "val_JulAug",
+  "role": "selection",
+  "eval_days": 62,
+  "eval_metrics": {
+    "MAE": 8.843688984708468,
+    "MSE": 450.5622145400175,
+    "RMSE": 21.226450822971266,
+    "spearman": 0.9526227208976156,
+    "top4_overlap": 0.9637096774193549,
+    "bottom4_overlap": 0.842741935483871,
+    "peak_hour_hit_pm1": 1.0,
+    "valley_hour_hit_pm1": 0.8225806451612904
+  }
+}

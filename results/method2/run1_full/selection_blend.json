@@ -1,0 +1,19 @@
+{
+  "_comment": "Method 2 scheme 1 blend chosen on the selection folds (step-0.1 simplex, results/method2/run1_full). Weights: mean7 / ridge / SPO+. Finer grids (results/method2/run2_blend_grid) gave no consistent improvement, so these weights are kept.",
+  "lossless": {
+    "predictor_config": {"name": "blend_m7_0.6_ridge_0.1_spo_0.3", "kind": "dfl_blend",
+      "weights": {"mean7": 0.6, "ridge": 0.1, "spo": 0.3}, "ridge_alpha": 1000, "seed": 0,
+      "spo": {"init": "ridge", "e0_mode": "mix", "kappas": [0.0, 0.01, 0.1, 1.0],
+              "train_defaults": {"lr": 0.02, "batch_days": 16, "max_epochs": 40, "patience": 8, "holdout_frac": 0.15, "pl_k": 4, "pl_temp": 0.25}}},
+    "terminal_value": {"mode": "none"},
+    "selection_revenue": 43675, "test_revenue": 13449
+  },
+  "lossy": {
+    "predictor_config": {"name": "blend_m7_0.5_ridge_0.4_spo_0.1", "kind": "dfl_blend",
+      "weights": {"mean7": 0.5, "ridge": 0.4, "spo": 0.1}, "ridge_alpha": 1000, "seed": 0,
+      "spo": {"init": "ridge", "e0_mode": "mix", "kappas": [0.0, 0.01, 0.1, 1.0],
+              "train_defaults": {"lr": 0.02, "batch_days": 16, "max_epochs": 40, "patience": 8, "holdout_frac": 0.15, "pl_k": 4, "pl_temp": 0.25}}},
+    "terminal_value": {"mode": "none"},
+    "selection_revenue": 38963, "test_revenue": 11075
+  }
+}

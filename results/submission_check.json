@@ -1,0 +1,167 @@
+{
+  "import_audit": [
+    [
+      "pto_runtime/battery/model.py",
+      "__future__",
+      "stdlib"
+    ],
+    [
+      "pto_runtime/battery/model.py",
+      "dataclasses",
+      "stdlib"
+    ],
+    [
+      "pto_runtime/battery/model.py",
+      "numpy",
+      "whitelist"
+    ],
+    [
+      "pto_runtime/data/features.py",
+      "__future__",
+      "stdlib"
+    ],
+    [
+      "pto_runtime/data/features.py",
+      "numpy",
+      "whitelist"
+    ],
+    [
+      "pto_runtime/methods/traditional_pto/policy.py",
+      "__future__",
+      "stdlib"
+    ],
+    [
+      "pto_runtime/methods/traditional_pto/policy.py",
+      "numpy",
+      "whitelist"
+    ],
+    [
+      "pto_runtime/methods/traditional_pto/policy.py",
+      "warnings",
+      "stdlib"
+    ],
+    [
+      "pto_runtime/models/inference.py",
+      "__future__",
+      "stdlib"
+    ],
+    [
+      "pto_runtime/models/inference.py",
+      "numpy",
+      "whitelist"
+    ],
+    [
+      "pto_runtime/optimization/solvers.py",
+      "__future__",
+      "stdlib"
+    ],
+    [
+      "pto_runtime/optimization/solvers.py",
+      "numpy",
+      "whitelist"
+    ],
+    [
+      "pto_runtime/optimization/solvers.py",
+      "scipy.optimize",
+      "whitelist"
+    ],
+    [
+      "pto_runtime/optimization/solvers.py",
+      "scipy.sparse",
+      "whitelist"
+    ],
+    [
+      "schedule_lossless.py",
+      "json",
+      "stdlib"
+    ],
+    [
+      "schedule_lossless.py",
+      "numpy",
+      "whitelist"
+    ],
+    [
+      "schedule_lossless.py",
+      "os",
+      "stdlib"
+    ],
+    [
+      "schedule_lossless.py",
+      "pto_runtime.battery.model",
+      "local"
+    ],
+    [
+      "schedule_lossless.py",
+      "pto_runtime.methods.traditional_pto.policy",
+      "local"
+    ],
+    [
+      "schedule_lossless.py",
+      "sys",
+      "stdlib"
+    ],
+    [
+      "schedule_lossy.py",
+      "json",
+      "stdlib"
+    ],
+    [
+      "schedule_lossy.py",
+      "numpy",
+      "whitelist"
+    ],
+    [
+      "schedule_lossy.py",
+      "os",
+      "stdlib"
+    ],
+    [
+      "schedule_lossy.py",
+      "pto_runtime.battery.model",
+      "local"
+    ],
+    [
+      "schedule_lossy.py",
+      "pto_runtime.methods.traditional_pto.policy",
+      "local"
+    ],
+    [
+      "schedule_lossy.py",
+      "sys",
+      "stdlib"
+    ]
+  ],
+  "import_violations": [],
+  "lossless": {
+    "kind": "lossless",
+    "days": 366,
+    "total_revenue": 119481.34031596518,
+    "max_violation": 0.0,
+    "feasible_tol0": true,
+    "feasible_tol1e-7": true,
+    "import_s": 0.32413804099999993,
+    "run_s": 0.25805741699999996,
+    "limit_s": 10980.0,
+    "heavy_modules_on_import": [],
+    "heavy_modules_after_run": [],
+    "numpy": "1.26.4",
+    "scipy": "1.13.1",
+    "python": "3.9.6"
+  },
+  "lossy": {
+    "kind": "lossy",
+    "days": 366,
+    "total_revenue": 107399.03741932534,
+    "max_violation": 0.0,
+    "feasible_tol0": true,
+    "feasible_tol1e-7": true,
+    "import_s": 0.368519208,
+    "run_s": 0.3854105,
+    "limit_s": 10980.0,
+    "heavy_modules_on_import": [],
+    "heavy_modules_after_run": [],
+    "numpy": "1.26.4",
+    "scipy": "1.13.1",
+    "python": "3.9.6"
+  }
+}

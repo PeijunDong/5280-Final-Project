@@ -1,0 +1,38 @@
+{
+  "name": "ridgeA_a1000",
+  "kind": "ridge",
+  "layout": "hourly",
+  "groups": [
+    "calendar",
+    "load",
+    "price",
+    "load_hist",
+    "implied"
+  ],
+  "target_mode": "level",
+  "params": {
+    "alpha": 1000
+  },
+  "seed": 0,
+  "train_days": 244,
+  "train_first_day_index": 7,
+  "train_last_day_index": 250,
+  "n_samples": 5856,
+  "n_features": 81,
+  "n_outputs": 1,
+  "train_rmse_target": 13.238103593040618,
+  "fit_s": 0.09954262500000022,
+  "fold": "val_SepOct",
+  "role": "selection",
+  "eval_days": 61,
+  "eval_metrics": {
+    "MAE": 7.182942626532139,
+    "MSE": 395.46192606357397,
+    "RMSE": 19.886224530150866,
+    "spearman": 0.9603563791874552,
+    "top4_overlap": 0.8401639344262295,
+    "bottom4_overlap": 0.8155737704918032,
+    "peak_hour_hit_pm1": 0.8688524590163934,
+    "valley_hour_hit_pm1": 0.7049180327868853
+  }
+}

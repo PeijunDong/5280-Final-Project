@@ -1,0 +1,42 @@
+[20:10:35] fold val_JulAug (selection): train 182 days, eval 62 days
+[20:10:35] fold val_SepOct (selection): train 244 days, eval 61 days
+[20:10:35] fold test_NovDec (test): train 305 days, eval 61 days
+[20:10:35] persist_yesterday            val_JulAug   RMSE   20.49 MAE   8.30 rho 0.931 fit   0.0s
+[20:10:35] persist_yesterday            val_SepOct   RMSE   23.22 MAE   8.01 rho 0.924 fit   0.0s
+[20:10:35] persist_yesterday            test_NovDec  RMSE    8.72 MAE   6.33 rho 0.910 fit   0.0s
+[20:10:35] persist_mean7                val_JulAug   RMSE   27.11 MAE  11.62 rho 0.925 fit   0.0s
+[20:10:35] persist_mean7                val_SepOct   RMSE   28.40 MAE  10.81 rho 0.926 fit   0.0s
+[20:10:35] persist_mean7                test_NovDec  RMSE    8.10 MAE   5.87 rho 0.936 fit   0.0s
+[20:10:35] ridgeA_a1000                 val_JulAug   RMSE   20.69 MAE  10.59 rho 0.932 fit   0.0s | n=4368 F=81 train-RMSE 11.15
+[20:10:35] ridgeA_a1000                 val_SepOct   RMSE   19.89 MAE   7.18 rho 0.960 fit   0.1s | n=5856 F=81 train-RMSE 13.24
+[20:10:35] ridgeA_a1000                 test_NovDec  RMSE    5.57 MAE   4.35 rho 0.950 fit   0.1s | n=7320 F=81 train-RMSE 14.60
+[20:10:38] hgbA_l15_raw                 val_JulAug   RMSE   23.75 MAE  10.67 rho 0.951 fit   1.8s | n=4368 F=81 train-RMSE 2.56
+[20:10:40] hgbA_l15_raw                 val_SepOct   RMSE   15.93 MAE   5.47 rho 0.956 fit   1.8s | n=5856 F=81 train-RMSE 4.49
+[20:10:42] hgbA_l15_raw                 test_NovDec  RMSE    5.17 MAE   3.98 rho 0.947 fit   2.0s | n=7320 F=81 train-RMSE 5.24
+[20:10:55] mlpA_64x32                   val_JulAug   RMSE   23.23 MAE  13.50 rho 0.885 fit  12.8s | n=4368 F=81 train-RMSE 7.14 | epochs 54 best 24 holdout-RMSE 8.01 (chronological hold-out 27 d)
+[20:10:59] mlpA_64x32                   val_SepOct   RMSE   19.63 MAE   7.59 rho 0.934 fit   3.5s | n=5856 F=81 train-RMSE 10.27 | epochs 51 best 21 holdout-RMSE 14.73 (chronological hold-out 37 d)
+[20:11:17] mlpA_64x32                   test_NovDec  RMSE    7.75 MAE   6.34 rho 0.933 fit  17.9s | n=7320 F=81 train-RMSE 17.57 | epochs 34 best 4 holdout-RMSE 7.90 (chronological hold-out 46 d)
+[20:11:17] ens_mean7+ridge1000          val_JulAug   RMSE   21.23 MAE   8.84 rho 0.953 fit   0.0s
+[20:11:17] ens_mean7+ridge1000          val_SepOct   RMSE   22.29 MAE   7.38 rho 0.957 fit   0.1s
+[20:11:17] ens_mean7+ridge1000          test_NovDec  RMSE    5.79 MAE   4.39 rho 0.954 fit   0.1s
+[20:11:17] oracle: lossless/val_JulAug 24380, lossless/val_SepOct 20728, lossless/test_NovDec 13928, lossy/val_JulAug 21777, lossy/val_SepOct 18290, lossy/test_NovDec 11577
+[20:11:19] lossless: base terminal-value modes done
+[20:11:20] lossy: base terminal-value modes done
+[20:11:20] lossless: terminal-value grid on ['ens_mean7+ridge1000', 'persist_yesterday']
+[20:11:22] lossy: terminal-value grid on ['ens_mean7+ridge1000', 'persist_yesterday']
+[20:11:24] SELECTED lossless: ens_mean7+ridge1000 + none  selection $43,643  test $13,358 (persistence/none test $13,155)
+[20:11:24] SELECTED lossy: ens_mean7+ridge1000 + none  selection $38,941  test $11,021 (persistence/none test $10,748)
+[20:11:24] E3 lossy mode=auto  val_JulAug   revenue     21,312 mean solve 0.26 ms
+[20:11:24] E3 lossy mode=auto  val_SepOct   revenue     17,629 mean solve 0.30 ms
+[20:11:24] E3 lossy mode=auto  test_NovDec  revenue     11,021 mean solve 0.33 ms
+[20:11:24] E3 lossy mode=milp  val_JulAug   revenue     21,312 mean solve 1.06 ms
+[20:11:25] E3 lossy mode=milp  val_SepOct   revenue     17,629 mean solve 1.11 ms
+[20:11:25] E3 lossy mode=milp  test_NovDec  revenue     11,021 mean solve 1.11 ms
+[20:11:25] E3 lossy mode=lp    val_JulAug   revenue     21,312 mean solve 0.26 ms
+[20:11:25] E3 lossy mode=lp    val_SepOct   revenue     17,629 mean solve 0.26 ms
+[20:11:25] E3 lossy mode=lp    test_NovDec  revenue     11,012 mean solve 0.27 ms
+[20:11:25] E3b perfect-information daily solves mode=auto  year revenue    110,993 mean solve 0.90 ms
+[20:11:26] E3b perfect-information daily solves mode=milp  year revenue    110,993 mean solve 1.41 ms
+[20:11:26] E3b perfect-information daily solves mode=lp    year revenue    109,440 mean solve 0.26 ms
+[20:11:27] done -> results/method1/run4_pruned
+.venv/bin/python scripts/run_method1.py --out results/method1/run4_pruned  305.83s user 41.57s system 659% cpu 52.664 total

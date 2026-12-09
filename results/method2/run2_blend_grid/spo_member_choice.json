@@ -1,0 +1,8 @@
+{
+  "lossless|val_JulAug": "spo|ridge|k0.01|mix",
+  "lossy|val_JulAug": "spo|ridge|k0|mix",
+  "lossless|val_SepOct": "spo|ridge|k0.1|mix",
+  "lossy|val_SepOct": "spo|ridge|k0.1|mix",
+  "lossless|test_NovDec": "spo|ridge|k0|mix",
+  "lossy|test_NovDec": "spo|ridge|k0|mix"
+}

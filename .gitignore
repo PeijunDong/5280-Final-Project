@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.pytest_cache/
+
+# build artifacts / local backups (regenerable)
+submission.zip
+archive/*.tar.gz
+
+# course materials and teacher-provided data: not redistributed in a public repo.
+# Put training_data.csv and initial_history.csv in data/ to reproduce.
+Final_Project_2026.pdf
+data/*.csv

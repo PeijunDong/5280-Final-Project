@@ -1,0 +1,26 @@
+{
+  "lossless|val_JulAug": {
+    "daily_true_price": 24325.95896622037,
+    "method1_mean7_ridge": 23674.937066931092
+  },
+  "lossless|val_SepOct": {
+    "daily_true_price": 20526.311366895057,
+    "method1_mean7_ridge": 19968.007017372205
+  },
+  "lossless|test_NovDec": {
+    "daily_true_price": 13784.276706972163,
+    "method1_mean7_ridge": 13358.276882117802
+  },
+  "lossy|val_JulAug": {
+    "daily_true_price": 21775.967018031835,
+    "method1_mean7_ridge": 21311.841139745804
+  },
+  "lossy|val_SepOct": {
+    "daily_true_price": 18165.4504285957,
+    "method1_mean7_ridge": 17629.018098349276
+  },
+  "lossy|test_NovDec": {
+    "daily_true_price": 11467.518761769097,
+    "method1_mean7_ridge": 11021.373012003596
+  }
+}

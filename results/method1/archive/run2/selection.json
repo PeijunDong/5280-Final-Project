@@ -1,0 +1,90 @@
+{
+  "lossless": {
+    "predictor": "ens_mean7+ridge1000",
+    "predictor_config": {
+      "name": "ens_mean7+ridge1000",
+      "kind": "ensemble",
+      "layout": "hourly",
+      "groups": [
+        "calendar",
+        "load",
+        "price",
+        "load_hist",
+        "implied"
+      ],
+      "target_mode": "level",
+      "rule": "yesterday",
+      "params": {
+        "members": [
+          {
+            "name": "persist_mean7",
+            "kind": "persistence",
+            "rule": "mean7"
+          },
+          {
+            "name": "ridgeA_a1000",
+            "kind": "ridge",
+            "layout": "hourly",
+            "params": {
+              "alpha": 1000
+            }
+          }
+        ]
+      },
+      "seed": 0
+    },
+    "terminal_value": {
+      "mode": "none"
+    },
+    "selection_revenue": 43642.94408430329,
+    "test_revenue": 13358.276882117802,
+    "best_tv_before_tie_rule": "none",
+    "best_selection_revenue_before_tie_rule": 43642.94408430329,
+    "test_revenue_persist_yesterday_none": 13154.66634465077,
+    "test_oracle": 13928.393956932552
+  },
+  "lossy": {
+    "predictor": "ens_mean7+ridge1000",
+    "predictor_config": {
+      "name": "ens_mean7+ridge1000",
+      "kind": "ensemble",
+      "layout": "hourly",
+      "groups": [
+        "calendar",
+        "load",
+        "price",
+        "load_hist",
+        "implied"
+      ],
+      "target_mode": "level",
+      "rule": "yesterday",
+      "params": {
+        "members": [
+          {
+            "name": "persist_mean7",
+            "kind": "persistence",
+            "rule": "mean7"
+          },
+          {
+            "name": "ridgeA_a1000",
+            "kind": "ridge",
+            "layout": "hourly",
+            "params": {
+              "alpha": 1000
+            }
+          }
+        ]
+      },
+      "seed": 0
+    },
+    "terminal_value": {
+      "mode": "none"
+    },
+    "selection_revenue": 38940.85923809508,
+    "test_revenue": 11021.373012003596,
+    "best_tv_before_tie_rule": "lookahead",
+    "best_selection_revenue_before_tie_rule": 38942.19439213179,
+    "test_revenue_persist_yesterday_none": 10747.889465076818,
+    "test_oracle": 11576.85643982421
+  }
+}

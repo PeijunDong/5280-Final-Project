@@ -1,0 +1,34 @@
+{
+  "lossless": {
+    "baseline: yesterday's price": "member|persist_yesterday",
+    "7-day hourly mean": "member|mean7",
+    "ridge (MSE)": "member|ridge",
+    "shape ridge": "member|shape",
+    "PL ranking member (mu auto)": "member|pl",
+    "Method 1 selected: mean7 + ridge": "member|ens_mean7_ridge",
+    "SPO+ (init ridge, kappa auto)": "member|spo",
+    "Scheme 1 best blend (selection)": "blend|simplex_best",
+    "Scheme 2 best SPO+ config (selection)": "fit|spo|ens|k1|mix",
+    "Scheme 2 SPO+ auto (any init, hold-out)": "auto|spo_any_init",
+    "Scheme 3 best stacking (selection)": "stack|S2_mean7_ridge_shape_pl|equal",
+    "Scheme 3 best learned-weight stacking": "stack|S1_mean7_ridge_spo|learned",
+    "Scheme 4 best loss combo (selection)": "fit|combo|b10|mu0|dn1",
+    "Scheme 4 loss combo auto (hold-out)": "auto|combo"
+  },
+  "lossy": {
+    "baseline: yesterday's price": "member|persist_yesterday",
+    "7-day hourly mean": "member|mean7",
+    "ridge (MSE)": "member|ridge",
+    "shape ridge": "member|shape",
+    "PL ranking member (mu auto)": "member|pl",
+    "Method 1 selected: mean7 + ridge": "member|ens_mean7_ridge",
+    "SPO+ (init ridge, kappa auto)": "member|spo",
+    "Scheme 1 best blend (selection)": "blend|simplex_best",
+    "Scheme 2 best SPO+ config (selection)": "fit|spo|ens|k0.1|mix",
+    "Scheme 2 SPO+ auto (any init, hold-out)": "auto|spo_any_init",
+    "Scheme 3 best stacking (selection)": "stack|S2_mean7_ridge_shape_pl|equal",
+    "Scheme 3 best learned-weight stacking": "stack|S3_all5|learned",
+    "Scheme 4 best loss combo (selection)": "fit|combo|b3|mu0|dn1",
+    "Scheme 4 loss combo auto (hold-out)": "auto|combo"
+  }
+}

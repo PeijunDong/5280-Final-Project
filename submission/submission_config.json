@@ -1,0 +1,21 @@
+{
+  "source_selection": "results/method2/run1_full/selection_blend.json",
+  "batteries": {
+    "lossless": {
+      "model_file": "models/lossless.npz",
+      "predictor": "blend_m7_0.6_ridge_0.1_spo_0.3",
+      "terminal_value": {
+        "mode": "none"
+      },
+      "train_days": 366
+    },
+    "lossy": {
+      "model_file": "models/lossy.npz",
+      "predictor": "blend_m7_0.5_ridge_0.4_spo_0.1",
+      "terminal_value": {
+        "mode": "none"
+      },
+      "train_days": 366
+    }
+  }
+}

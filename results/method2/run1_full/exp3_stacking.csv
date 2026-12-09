@@ -1,0 +1,19 @@
+kind,fold,set,members,learned_weights,holdout_days,holdout_revenue_learned,holdout_revenue_near_equal,eval_revenue_learned,eval_revenue_equal
+lossless,val_JulAug,S1_mean7_ridge_spo,mean7+ridge+spo,mean7=0.0 ridge=0.0 spo=1.0,27,6709.98,nan,23327.3,23329.4
+lossless,val_SepOct,S1_mean7_ridge_spo,mean7+ridge+spo,mean7=0.0 ridge=0.1 spo=0.9,37,11937,nan,19985,19978
+lossless,test_NovDec,S1_mean7_ridge_spo,mean7+ridge+spo,mean7=0.0 ridge=0.0 spo=1.0,46,11885.3,nan,13353.5,13368.8
+lossy,val_JulAug,S1_mean7_ridge_spo,mean7+ridge+spo,mean7=0.8 ridge=0.0 spo=0.2,27,6086.29,nan,21270.1,21002.5
+lossless,val_JulAug,S2_mean7_ridge_shape_pl,mean7+ridge+shape+pl,mean7=0.2 ridge=0.7 shape=0.0 pl=0.1,27,6682.04,nan,23360.1,23712
+lossy,val_SepOct,S1_mean7_ridge_spo,mean7+ridge+spo,mean7=0.0 ridge=0.0 spo=1.0,37,10599.1,nan,17624.5,17620.8
+lossless,val_SepOct,S2_mean7_ridge_shape_pl,mean7+ridge+shape+pl,mean7=0.0 ridge=0.0 shape=0.4 pl=0.6,37,11905.9,nan,19943,19948.9
+lossy,val_SepOct,S2_mean7_ridge_shape_pl,mean7+ridge+shape+pl,mean7=0.0 ridge=0.0 shape=0.3 pl=0.7,37,10584.5,nan,17606.9,17606.6
+lossy,test_NovDec,S1_mean7_ridge_spo,mean7+ridge+spo,mean7=0.2 ridge=0.2 spo=0.6,46,10258.3,nan,11096.6,11074
+lossy,val_JulAug,S2_mean7_ridge_shape_pl,mean7+ridge+shape+pl,mean7=0.2 ridge=0.2 shape=0.0 pl=0.6,27,6078.56,nan,20961.3,21323.9
+lossless,test_NovDec,S2_mean7_ridge_shape_pl,mean7+ridge+shape+pl,mean7=0.6 ridge=0.3 shape=0.1 pl=0.0,46,11823,nan,13419.2,13358.2
+lossy,test_NovDec,S2_mean7_ridge_shape_pl,mean7+ridge+shape+pl,mean7=0.5 ridge=0.1 shape=0.3 pl=0.1,46,10210,nan,11077,11028.1
+lossless,val_JulAug,S3_all5,mean7+ridge+shape+pl+spo,mean7=0.0 ridge=0.0 shape=0.0 pl=0.0 spo=1.0,27,6709.98,6664.94,23327.3,23369.9
+lossy,val_SepOct,S3_all5,mean7+ridge+shape+pl+spo,mean7=0.0 ridge=0.0 shape=0.1 pl=0.0 spo=0.9,37,10603.7,10520.4,17624.5,17620.7
+lossless,val_SepOct,S3_all5,mean7+ridge+shape+pl+spo,mean7=0.0 ridge=0.0 shape=0.0 pl=0.1 spo=0.9,37,11937,11826.8,19985,19965.9
+lossless,test_NovDec,S3_all5,mean7+ridge+shape+pl+spo,mean7=0.0 ridge=0.0 shape=0.0 pl=0.0 spo=1.0,46,11885.3,11802.6,13353.5,13360.7
+lossy,val_JulAug,S3_all5,mean7+ridge+shape+pl+spo,mean7=0.8 ridge=0.0 shape=0.0 pl=0.0 spo=0.2,27,6086.29,6065.01,21270.1,21016
+lossy,test_NovDec,S3_all5,mean7+ridge+shape+pl+spo,mean7=0.2 ridge=0.2 shape=0.0 pl=0.0 spo=0.6,46,10258.3,10174.7,11096.6,11061.5

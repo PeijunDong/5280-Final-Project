@@ -1,0 +1,329 @@
+{
+  "_comment": "Method 1: Traditional Predict-then-Optimize. Folds are chronological (expanding window). Selection uses only the two 'selection' folds; the 'test' fold is reported once after selection.",
+  "seed": 0,
+  "folds": [
+    {
+      "name": "val_JulAug",
+      "role": "selection",
+      "train_end": [
+        7,
+        1
+      ],
+      "eval": [
+        [
+          7,
+          1
+        ],
+        [
+          8,
+          31
+        ]
+      ]
+    },
+    {
+      "name": "val_SepOct",
+      "role": "selection",
+      "train_end": [
+        9,
+        1
+      ],
+      "eval": [
+        [
+          9,
+          1
+        ],
+        [
+          10,
+          31
+        ]
+      ]
+    },
+    {
+      "name": "test_NovDec",
+      "role": "test",
+      "train_end": [
+        11,
+        1
+      ],
+      "eval": [
+        [
+          11,
+          1
+        ],
+        [
+          12,
+          31
+        ]
+      ]
+    }
+  ],
+  "predictors": [
+    {
+      "name": "persist_yesterday",
+      "kind": "persistence",
+      "rule": "yesterday"
+    },
+    {
+      "name": "persist_lastweek",
+      "kind": "persistence",
+      "rule": "last_week"
+    },
+    {
+      "name": "persist_mean7",
+      "kind": "persistence",
+      "rule": "mean7"
+    },
+    {
+      "name": "ridgeA_a1",
+      "kind": "ridge",
+      "layout": "hourly",
+      "params": {
+        "alpha": 1
+      }
+    },
+    {
+      "name": "ridgeA_a10",
+      "kind": "ridge",
+      "layout": "hourly",
+      "params": {
+        "alpha": 10
+      }
+    },
+    {
+      "name": "ridgeA_a100",
+      "kind": "ridge",
+      "layout": "hourly",
+      "params": {
+        "alpha": 100
+      }
+    },
+    {
+      "name": "ridgeA_a1000",
+      "kind": "ridge",
+      "layout": "hourly",
+      "params": {
+        "alpha": 1000
+      }
+    },
+    {
+      "name": "ridgeB_a10",
+      "kind": "ridge",
+      "layout": "daily",
+      "params": {
+        "alpha": 10
+      }
+    },
+    {
+      "name": "ridgeB_a100",
+      "kind": "ridge",
+      "layout": "daily",
+      "params": {
+        "alpha": 100
+      }
+    },
+    {
+      "name": "ridgeB_a1000",
+      "kind": "ridge",
+      "layout": "daily",
+      "params": {
+        "alpha": 1000
+      }
+    },
+    {
+      "name": "hgbA_l15",
+      "kind": "hgb",
+      "layout": "hourly",
+      "params": {
+        "max_iter": 300,
+        "learning_rate": 0.05,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20
+      }
+    },
+    {
+      "name": "hgbA_l7",
+      "kind": "hgb",
+      "layout": "hourly",
+      "params": {
+        "max_iter": 200,
+        "learning_rate": 0.05,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 40
+      }
+    },
+    {
+      "name": "hgbB_l7",
+      "kind": "hgb",
+      "layout": "daily",
+      "params": {
+        "max_iter": 150,
+        "learning_rate": 0.05,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 10
+      }
+    },
+    {
+      "name": "mlpA_64x32",
+      "kind": "mlp",
+      "layout": "hourly",
+      "params": {
+        "hidden_layer_sizes": [
+          64,
+          32
+        ],
+        "alpha": 0.01
+      }
+    },
+    {
+      "name": "mlpA_128x64",
+      "kind": "mlp",
+      "layout": "hourly",
+      "params": {
+        "hidden_layer_sizes": [
+          128,
+          64
+        ],
+        "alpha": 0.1
+      }
+    },
+    {
+      "name": "mlpB_64",
+      "kind": "mlp",
+      "layout": "daily",
+      "params": {
+        "hidden_layer_sizes": [
+          64
+        ],
+        "alpha": 1.0
+      }
+    }
+  ],
+  "ablations": [
+    {
+      "name": "ridgeA_a100_cal+load",
+      "kind": "ridge",
+      "layout": "hourly",
+      "params": {
+        "alpha": 100
+      },
+      "groups": [
+        "calendar",
+        "load"
+      ]
+    },
+    {
+      "name": "ridgeA_a100_cal+load+price",
+      "kind": "ridge",
+      "layout": "hourly",
+      "params": {
+        "alpha": 100
+      },
+      "groups": [
+        "calendar",
+        "load",
+        "price"
+      ]
+    },
+    {
+      "name": "ridgeA_a100_no_implied",
+      "kind": "ridge",
+      "layout": "hourly",
+      "params": {
+        "alpha": 100
+      },
+      "groups": [
+        "calendar",
+        "load",
+        "price",
+        "load_hist"
+      ]
+    },
+    {
+      "name": "ridgeA_a100_raw",
+      "kind": "ridge",
+      "layout": "hourly",
+      "params": {
+        "alpha": 100
+      },
+      "target_mode": "raw"
+    },
+    {
+      "name": "hgbA_l15_cal+load",
+      "kind": "hgb",
+      "layout": "hourly",
+      "params": {
+        "max_iter": 300,
+        "learning_rate": 0.05,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20
+      },
+      "groups": [
+        "calendar",
+        "load"
+      ]
+    },
+    {
+      "name": "hgbA_l15_cal+load+price",
+      "kind": "hgb",
+      "layout": "hourly",
+      "params": {
+        "max_iter": 300,
+        "learning_rate": 0.05,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20
+      },
+      "groups": [
+        "calendar",
+        "load",
+        "price"
+      ]
+    },
+    {
+      "name": "hgbA_l15_raw",
+      "kind": "hgb",
+      "layout": "hourly",
+      "params": {
+        "max_iter": 300,
+        "learning_rate": 0.05,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20
+      },
+      "target_mode": "raw"
+    }
+  ],
+  "terminal_value": {
+    "base": [
+      {
+        "mode": "none"
+      },
+      {
+        "mode": "lookahead"
+      }
+    ],
+    "grid_fixed": [
+      5,
+      10,
+      15,
+      20,
+      25,
+      30,
+      35,
+      40,
+      50
+    ],
+    "grid_kappa": [
+      0.4,
+      0.6,
+      0.8,
+      0.9,
+      1.0,
+      1.1,
+      1.25
+    ],
+    "references": [
+      "mean",
+      "morning"
+    ],
+    "top_k_predictors": 3
+  }
+}

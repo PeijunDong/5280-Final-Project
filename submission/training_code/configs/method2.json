@@ -1,0 +1,46 @@
+{
+  "_comment": "Method 2 (decision-focused / combined losses). Same chronological folds and evaluator as Method 1. Selection uses the two selection folds; the test fold is reported only. Every SPO+ / PL fit picks its epoch count on a chronological hold-out inside the fold's training days (last 15%) by realized regret, then refits on all training days.",
+  "seed": 0,
+  "workers": 9,
+  "folds": [
+    {"name": "val_JulAug", "role": "selection", "train_end": [7, 1], "eval": [[7, 1], [8, 31]]},
+    {"name": "val_SepOct", "role": "selection", "train_end": [9, 1], "eval": [[9, 1], [10, 31]]},
+    {"name": "test_NovDec", "role": "test", "train_end": [11, 1], "eval": [[11, 1], [12, 31]]}
+  ],
+  "ridge_alpha": 1000,
+  "shape_alpha": 1000,
+  "train_defaults": {"lr": 0.02, "batch_days": 16, "max_epochs": 40, "patience": 8, "holdout_frac": 0.15,
+                     "pl_k": 4, "pl_temp": 0.25},
+
+  "exp2_staged_spo": {
+    "_what": "Scheme 2: MSE-trained start, then SPO+ fine-tuning with anchor kappa. init x kappa grid (e0 = mix of 0 / 2.5 / 5 MWh); e0 ablation for init=ridge.",
+    "inits": ["ridge", "ens"],
+    "kappas": [0.0, 0.01, 0.1, 1.0],
+    "e0_mode": "mix",
+    "e0_ablation": {"init": "ridge", "kappas": [0.0, 0.1], "modes": ["empty", "full", "trajectory"]}
+  },
+  "pl_member": {
+    "_what": "Ranking member: MSE/MSE0 + mu * PL/PL0 + ridge-equivalent L2, from ridge; mu chosen on the inner hold-out.",
+    "mus": [0.3, 1.0, 3.0]
+  },
+  "exp1_blend": {
+    "_what": "Scheme 1: prediction-level blend of mean7, ridge and SPO+ (SPO+ = kappa chosen on the inner hold-out among init=ridge configs).",
+    "spo_share": [0.0, 0.25, 0.3333333333, 0.5, 0.75, 1.0],
+    "simplex_step": 0.1
+  },
+  "exp3_stacking": {
+    "_what": "Scheme 3: members trained with their own losses; simplex weights chosen on the inner hold-out by realized revenue (continuous run). Members for the hold-out are trained on the inner-train days only.",
+    "member_sets": {
+      "S1_mean7_ridge_spo": ["mean7", "ridge", "spo"],
+      "S2_mean7_ridge_shape_pl": ["mean7", "ridge", "shape", "pl"],
+      "S3_all5": ["mean7", "ridge", "shape", "pl", "spo"]
+    },
+    "simplex_step": 0.1
+  },
+  "exp4_loss_combo": {
+    "_what": "Scheme 4: one linear model trained on MSE/MSE0 + beta * SPO+/SPO0 (+ mu * PL/PL0), ridge-equivalent L2, from ridge, kappa = 0.",
+    "betas": [0.0, 0.1, 0.3, 1.0, 3.0, 10.0],
+    "day_norm": [false, true],
+    "pl_variants": {"betas": [0.3, 1.0, 3.0], "mus": [0.3, 1.0]}
+  }
+}

@@ -1,0 +1,80 @@
+[19:23:30] fold val_JulAug (selection): train 182 days, eval 62 days
+[19:23:30] fold val_SepOct (selection): train 244 days, eval 61 days
+[19:23:30] fold test_NovDec (test): train 305 days, eval 61 days
+[19:23:30] persist_yesterday            val_JulAug   RMSE   20.49 MAE   8.30 rho 0.931 fit   0.0s
+[19:23:30] persist_yesterday            val_SepOct   RMSE   23.22 MAE   8.01 rho 0.924 fit   0.0s
+[19:23:30] persist_yesterday            test_NovDec  RMSE    8.72 MAE   6.33 rho 0.910 fit   0.0s
+[19:23:30] persist_lastweek             val_JulAug   RMSE   37.61 MAE  15.23 rho 0.897 fit   0.0s
+[19:23:30] persist_lastweek             val_SepOct   RMSE   39.66 MAE  15.53 rho 0.890 fit   0.0s
+[19:23:30] persist_lastweek             test_NovDec  RMSE   10.98 MAE   8.35 rho 0.891 fit   0.0s
+[19:23:30] persist_mean7                val_JulAug   RMSE   27.11 MAE  11.62 rho 0.925 fit   0.0s
+[19:23:30] persist_mean7                val_SepOct   RMSE   28.40 MAE  10.81 rho 0.926 fit   0.0s
+[19:23:30] persist_mean7                test_NovDec  RMSE    8.10 MAE   5.87 rho 0.936 fit   0.0s
+[19:23:30] ridgeA_a1                    val_JulAug   RMSE   35.83 MAE  23.66 rho 0.937 fit   0.0s
+[19:23:30] ridgeA_a1                    val_SepOct   RMSE   19.92 MAE   7.72 rho 0.943 fit   0.1s
+[19:23:30] ridgeA_a1                    test_NovDec  RMSE    7.40 MAE   5.89 rho 0.928 fit   0.2s
+[19:23:30] ridgeA_a10                   val_JulAug   RMSE   30.02 MAE  19.84 rho 0.937 fit   0.2s
+[19:23:31] ridgeA_a10                   val_SepOct   RMSE   19.81 MAE   7.58 rho 0.944 fit   0.1s
+[19:23:31] ridgeA_a10                   test_NovDec  RMSE    7.26 MAE   5.76 rho 0.930 fit   0.2s
+[19:23:31] ridgeA_a100                  val_JulAug   RMSE   21.29 MAE  12.78 rho 0.940 fit   0.1s
+[19:23:31] ridgeA_a100                  val_SepOct   RMSE   19.68 MAE   7.27 rho 0.950 fit   0.1s
+[19:23:31] ridgeA_a100                  test_NovDec  RMSE    6.52 MAE   5.11 rho 0.940 fit   0.2s
+[19:23:31] ridgeA_a1000                 val_JulAug   RMSE   20.69 MAE  10.59 rho 0.932 fit   0.1s
+[19:23:32] ridgeA_a1000                 val_SepOct   RMSE   19.89 MAE   7.18 rho 0.960 fit   0.3s
+[19:23:32] ridgeA_a1000                 test_NovDec  RMSE    5.57 MAE   4.35 rho 0.950 fit   0.2s
+[19:23:32] ridgeB_a10                   val_JulAug   RMSE   28.57 MAE  17.94 rho 0.835 fit   0.2s
+[19:23:32] ridgeB_a10                   val_SepOct   RMSE   22.12 MAE   9.10 rho 0.796 fit   0.1s
+[19:23:33] ridgeB_a10                   test_NovDec  RMSE   11.04 MAE   8.51 rho 0.907 fit   0.3s
+[19:23:33] ridgeB_a100                  val_JulAug   RMSE   25.72 MAE  13.36 rho 0.891 fit   0.3s
+[19:23:33] ridgeB_a100                  val_SepOct   RMSE   20.44 MAE   7.56 rho 0.887 fit   0.2s
+[19:23:34] ridgeB_a100                  test_NovDec  RMSE    7.63 MAE   5.99 rho 0.903 fit   0.3s
+[19:23:34] ridgeB_a1000                 val_JulAug   RMSE   27.03 MAE  14.67 rho 0.897 fit   0.4s
+[19:23:34] ridgeB_a1000                 val_SepOct   RMSE   21.96 MAE   7.80 rho 0.930 fit   0.2s
+[19:23:35] ridgeB_a1000                 test_NovDec  RMSE    7.83 MAE   6.07 rho 0.890 fit   0.3s
+[19:23:38] hgbA_l15                     val_JulAug   RMSE   22.36 MAE  11.03 rho 0.943 fit   2.8s
+[19:23:41] hgbA_l15                     val_SepOct   RMSE   16.14 MAE   6.59 rho 0.945 fit   2.8s
+[19:23:44] hgbA_l15                     test_NovDec  RMSE    5.80 MAE   4.61 rho 0.945 fit   2.0s
+[19:23:45] hgbA_l7                      val_JulAug   RMSE   23.55 MAE  11.03 rho 0.938 fit   0.9s
+[19:23:46] hgbA_l7                      val_SepOct   RMSE   18.22 MAE   7.69 rho 0.942 fit   0.9s
+[19:23:47] hgbA_l7                      test_NovDec  RMSE    5.99 MAE   4.63 rho 0.946 fit   1.1s
+[19:24:03] hgbB_l7                      val_JulAug   RMSE   28.39 MAE  14.38 rho 0.776 fit  12.8s
+[19:24:37] hgbB_l7                      val_SepOct   RMSE   21.13 MAE   7.69 rho 0.912 fit  29.4s
+[19:24:55] hgbB_l7                      test_NovDec  RMSE    9.56 MAE   6.78 rho 0.883 fit  14.8s
+[19:25:58] mlpA_64x32                   val_JulAug   RMSE   25.35 MAE  15.35 rho 0.879 fit  62.7s
+[19:26:43] mlpA_64x32                   val_SepOct   RMSE   15.23 MAE   6.74 rho 0.934 fit  44.7s
+[19:27:23] mlpA_64x32                   test_NovDec  RMSE    6.60 MAE   5.13 rho 0.908 fit  40.2s
+[19:27:41] mlpA_128x64                  val_JulAug   RMSE   24.92 MAE  14.35 rho 0.904 fit  17.9s
+[19:28:18] mlpA_128x64                  val_SepOct   RMSE   14.11 MAE   6.55 rho 0.914 fit  37.2s
+[19:28:40] mlpA_128x64                  test_NovDec  RMSE    6.05 MAE   4.54 rho 0.917 fit  22.2s
+[19:28:45] mlpB_64                      val_JulAug   RMSE   24.88 MAE  11.72 rho 0.865 fit   4.2s
+[19:28:45] mlpB_64                      val_SepOct   RMSE   22.49 MAE   9.93 rho 0.896 fit   0.6s
+[19:28:46] mlpB_64                      test_NovDec  RMSE    9.46 MAE   7.37 rho 0.851 fit   0.4s
+[19:28:46] ridgeA_a100_cal+load         val_JulAug   RMSE   30.25 MAE  20.12 rho 0.928 fit   0.0s
+[19:28:46] ridgeA_a100_cal+load         val_SepOct   RMSE   26.62 MAE  13.91 rho 0.958 fit   0.0s
+[19:28:46] ridgeA_a100_cal+load         test_NovDec  RMSE    9.15 MAE   7.34 rho 0.922 fit   0.1s
+[19:28:46] ridgeA_a100_cal+load+price   val_JulAug   RMSE   23.23 MAE  14.41 rho 0.941 fit   0.1s
+[19:28:46] ridgeA_a100_cal+load+price   val_SepOct   RMSE   19.73 MAE   7.42 rho 0.943 fit   0.1s
+[19:28:46] ridgeA_a100_cal+load+price   test_NovDec  RMSE    5.49 MAE   4.27 rho 0.939 fit   0.1s
+[19:28:46] ridgeA_a100_no_implied       val_JulAug   RMSE   20.72 MAE  11.96 rho 0.941 fit   0.1s
+[19:28:46] ridgeA_a100_no_implied       val_SepOct   RMSE   19.81 MAE   7.71 rho 0.943 fit   0.1s
+[19:28:46] ridgeA_a100_no_implied       test_NovDec  RMSE    5.44 MAE   4.19 rho 0.937 fit   0.1s
+[19:28:47] ridgeA_a100_raw              val_JulAug   RMSE   25.35 MAE  16.36 rho 0.947 fit   0.1s
+[19:28:47] ridgeA_a100_raw              val_SepOct   RMSE   19.71 MAE   7.22 rho 0.951 fit   0.1s
+[19:28:47] ridgeA_a100_raw              test_NovDec  RMSE    6.58 MAE   5.16 rho 0.939 fit   0.2s
+[19:28:51] hgbA_l15_cal+load            val_JulAug   RMSE   29.02 MAE  17.03 rho 0.941 fit   3.8s
+[19:28:55] hgbA_l15_cal+load            val_SepOct   RMSE   20.61 MAE  10.91 rho 0.942 fit   3.1s
+[19:28:58] hgbA_l15_cal+load            test_NovDec  RMSE   16.81 MAE  11.98 rho 0.906 fit   2.9s
+[19:29:02] hgbA_l15_cal+load+price      val_JulAug   RMSE   24.40 MAE  11.51 rho 0.942 fit   3.3s
+[19:29:07] hgbA_l15_cal+load+price      val_SepOct   RMSE   16.76 MAE   7.42 rho 0.945 fit   3.9s
+[19:29:10] hgbA_l15_cal+load+price      test_NovDec  RMSE    6.04 MAE   4.80 rho 0.948 fit   2.5s
+[19:29:13] hgbA_l15_raw                 val_JulAug   RMSE   23.75 MAE  10.67 rho 0.951 fit   2.3s
+[19:29:16] hgbA_l15_raw                 val_SepOct   RMSE   15.93 MAE   5.47 rho 0.956 fit   2.6s
+[19:29:19] hgbA_l15_raw                 test_NovDec  RMSE    5.17 MAE   3.98 rho 0.947 fit   2.5s
+[19:29:19] oracle: lossless/val_JulAug 24380, lossless/val_SepOct 20728, lossless/test_NovDec 13928, lossy/val_JulAug 21777, lossy/val_SepOct 18290, lossy/test_NovDec 11577
+[19:29:25] lossless: base terminal-value modes done
+[19:29:30] lossy: base terminal-value modes done
+[19:29:30] lossless: terminal-value grid on ['persist_mean7', 'persist_yesterday', 'hgbA_l15']
+[19:29:38] lossy: terminal-value grid on ['persist_mean7', 'hgbA_l15', 'persist_yesterday']
+[19:29:45] SELECTED lossless: persist_mean7 + fixed_35  selection $43,336  test $13,425 (persistence/none test $13,155)
+[19:29:45] SELECTED lossy: persist_mean7 + none  selection $38,526  test $11,026 (persistence/none test $10,748)
+[19:29:46] done -> results/method1/run1

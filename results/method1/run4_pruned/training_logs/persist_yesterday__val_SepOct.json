@@ -1,0 +1,34 @@
+{
+  "name": "persist_yesterday",
+  "kind": "persistence",
+  "layout": "hourly",
+  "groups": [
+    "calendar",
+    "load",
+    "price",
+    "load_hist",
+    "implied"
+  ],
+  "target_mode": "level",
+  "params": {},
+  "seed": 0,
+  "train_days": 244,
+  "train_first_day_index": 7,
+  "train_last_day_index": 250,
+  "rule": "yesterday",
+  "fit_s": 0.0,
+  "note": "no trainable parameters",
+  "fold": "val_SepOct",
+  "role": "selection",
+  "eval_days": 61,
+  "eval_metrics": {
+    "MAE": 8.005720703551914,
+    "MSE": 539.2689185764909,
+    "RMSE": 23.22216438182477,
+    "spearman": 0.9241339985744831,
+    "top4_overlap": 0.7868852459016393,
+    "bottom4_overlap": 0.7827868852459017,
+    "peak_hour_hit_pm1": 0.8524590163934426,
+    "valley_hour_hit_pm1": 0.6229508196721312
+  }
+}

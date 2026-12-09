@@ -1,0 +1,55 @@
+{
+  "lossless": {
+    "predictor": "persist_mean7",
+    "predictor_config": {
+      "name": "persist_mean7",
+      "kind": "persistence",
+      "layout": "hourly",
+      "groups": [
+        "calendar",
+        "load",
+        "price",
+        "load_hist",
+        "implied"
+      ],
+      "target_mode": "level",
+      "rule": "mean7",
+      "params": {},
+      "seed": 0
+    },
+    "terminal_value": {
+      "mode": "fixed",
+      "value": 35.0
+    },
+    "selection_revenue": 43335.573609595114,
+    "test_revenue": 13424.666319550639,
+    "test_revenue_persist_yesterday_none": 13154.66634465077,
+    "test_oracle": 13928.393956932552
+  },
+  "lossy": {
+    "predictor": "persist_mean7",
+    "predictor_config": {
+      "name": "persist_mean7",
+      "kind": "persistence",
+      "layout": "hourly",
+      "groups": [
+        "calendar",
+        "load",
+        "price",
+        "load_hist",
+        "implied"
+      ],
+      "target_mode": "level",
+      "rule": "mean7",
+      "params": {},
+      "seed": 0
+    },
+    "terminal_value": {
+      "mode": "none"
+    },
+    "selection_revenue": 38526.028877557095,
+    "test_revenue": 11025.731116983507,
+    "test_revenue_persist_yesterday_none": 10747.889465076818,
+    "test_oracle": 11576.85643982421
+  }
+}
